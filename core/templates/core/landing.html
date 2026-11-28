@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-20 text-center">
+  <h1 class="text-4xl font-bold">Cari partner lomba, tanpa ribet.</h1>
+  <p class="mt-4 text-gray-600">Temukan teman satu tim buat lomba berikutnya, khusus civitas UI.</p>
+  <a href="{% url 'accounts:login' %}"
+     class="mt-8 inline-block rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white">
+    Masuk
+  </a>
+</section>
+{% endblock %}
