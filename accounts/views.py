@@ -1,8 +1,15 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.http import HttpResponse
+from django.urls import reverse
+import requests
+import xml.etree.ElementTree as ET
 
+from urllib.parse import urlencode
 from .forms import ProfileForm
 
+from django.contrib.auth import login
+from django.contrib.auth import get_user_model
 
 @login_required
 def profile_edit(request):
@@ -16,5 +23,29 @@ def profile_edit(request):
         return redirect("core:home")
     return render(request, "accounts/profile_form.html", {"form": form})
 
+# ini buat ngambil sso
+def sso_login(request):
+    ticket = request.GET.get("ticket")
+    service = request.build_absolute_uri(reverse("accounts:login"))
+    if ticket:
+        response = requests.get(
+            "https://sso.ui.ac.id/cas2/serviceValidate",
+            params={"ticket": ticket, "service": service},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        )
+        print("STATUS:", response.status_code)
+        print("URL:", response.url)
+        root = ET.fromstring(response.content)
+        ns = {"cas": "http://www.yale.edu/tp/cas"}
+        username = root.findtext("cas:authenticationSuccess/cas:user", namespaces=ns)
+        if username is None:
+            return HttpResponse("Login SSO gagal", status=401)
+        User = get_user_model()
+        user, created = User.objects.get_or_create(username=username)
+        login(request, user)
+        return redirect("core:home")
+    else:
+        return redirect(f"https://sso.ui.ac.id/cas2/login?{urlencode({'service':service})}")
 
 # TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD

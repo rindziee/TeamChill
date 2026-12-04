@@ -83,7 +83,7 @@ AUTHENTICATION_BACKENDS = [
 REQUIRE_PROFILE = False
 
 # DEV ONLY: auto-login sebagai user "dev" biar bisa buka halaman mana pun tanpa login (hanya jalan kalau DEBUG=True)
-DEV_AUTO_LOGIN = True
+DEV_AUTO_LOGIN = False
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:landing"  # landing yang nentuin: profil kosong -> isi profil, else -> home
