@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamChill – Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04051c;--ink:#f0ecff;--cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--or:#ff9a5a;--bl:#8fb4ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:'VT323',monospace;font-size:24px;color:var(--ink);min-height:100vh;background:linear-gradient(#04051c 0,#0b1042 14%,#1a1a8a 40%,#3a2ab0 70%,#2a1c78 100%) fixed}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;width:3px;height:3px;background:#fff;animation:tw 1.6s steps(2) infinite}
+@keyframes tw{0%{opacity:1}100%{opacity:.3}}
+@keyframes fl{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+@keyframes pin{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
+.crt{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(4,5,28,.45))}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 24px 40px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 0}
+.lg{display:flex;align-items:center;gap:12px;font:16px 'Press Start 2P',monospace;color:#fff6c0;text-decoration:none}
+.lg i{width:22px;height:22px;background:linear-gradient(#fff,#6fe0ff 50%,#5a3fd0);box-shadow:inset 0 0 0 4px #e9d5ff}
+.nav ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.nav a{text-decoration:none}
+.nav li:nth-child(1) a{color:var(--go)}.nav li:nth-child(2) a{color:var(--cy)}.nav li:nth-child(3) a{color:var(--bl)}
+.nav li:nth-child(4) a{color:var(--gr)}.nav li:nth-child(5) a{color:var(--or)}.nav li:nth-child(6) a{color:var(--vi)}
+.nav a.on{border-bottom:3px solid currentColor}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 5px;background:#ff5a7a;color:#fff;font:10px/20px 'Press Start 2P',monospace;text-align:center;vertical-align:middle;box-shadow:0 0 0 2px #04051c}
+.b{display:inline-block;padding:12px 16px;font:12px 'Press Start 2P',monospace;border:0;cursor:pointer;color:#04051c;transition:transform .1s steps(2);
+background:linear-gradient(color-mix(in srgb,var(--c,#ffb03a) 45%,#fff),var(--c,#ffb03a));box-shadow:0 6px 0 color-mix(in srgb,var(--c,#ffb03a) 45%,#000),0 0 0 4px #04051c}
+.b:hover{transform:translateY(-3px)}.b:active{transform:translateY(3px)}
+.b.sm{font-size:10px;padding:9px 12px}.b.vi{--c:#a88aff;color:#fff}.b.no{--c:#ff7a8a}
+.card{--c:#a98aff;position:relative;margin:4px;padding:22px;
+background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),linear-gradient(color-mix(in srgb,var(--c) 24%,#1a1470),color-mix(in srgb,var(--c) 9%,#080a3c));
+box-shadow:0 -4px var(--c),0 4px var(--c),-4px 0 var(--c),4px 0 var(--c),inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,#1a1a75),12px 12px 0 rgba(4,5,28,.85)}
+.card h3{margin:0 0 14px;font:13px/1.5 'Press Start 2P',monospace;color:var(--c)}
+.card h3::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--c)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0 6px}
+h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px 0 #3f27b0}
+.sub{color:var(--or);font-size:26px}
+.tabs{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
+.tab{font:11px 'Press Start 2P',monospace;padding:12px 14px;background:#10145e;color:#bcd0ff;border:0;cursor:pointer;box-shadow:0 0 0 3px #4a5af0}
+.tab[aria-selected=true]{background:var(--or);color:#04051c;box-shadow:0 0 0 3px #04051c,0 0 0 6px var(--or)}
+.cols{display:grid;grid-template-columns:1.9fr 1fr;gap:26px;align-items:start}
+.grp{margin:22px 0 12px;font:11px 'Press Start 2P',monospace;color:var(--cy)}
+.grp:first-child{margin-top:0}
+.n{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;padding:14px 12px;margin-bottom:10px;background:rgba(4,5,28,.45);box-shadow:inset 4px 0 0 transparent;cursor:pointer;animation:pin .25s steps(3)}
+.n.un{background:color-mix(in srgb,var(--c) 14%,#0a0e50);box-shadow:inset 4px 0 0 var(--c)}
+.ic{width:46px;height:46px;display:grid;place-items:center;font:16px 'Press Start 2P',monospace;color:#04051c;background:linear-gradient(color-mix(in srgb,var(--c) 40%,#fff),var(--c));box-shadow:0 0 0 3px #04051c,0 0 0 5px var(--c)}
+.n b{font:11px/1.6 'Press Start 2P',monospace;color:#fff;display:block;margin-bottom:4px}
+.n p{margin:0 0 8px;font-size:24px;line-height:1.1;color:#cfe0ff}
+.n .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.meta{text-align:right;font-size:22px;color:#9fb4ff;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.dot{width:12px;height:12px;background:var(--c);animation:tw 1.2s steps(2) infinite}
+.x{border:0;background:none;color:#7a8ad0;font:10px 'Press Start 2P',monospace;cursor:pointer;padding:4px}.x:hover{color:#ff7a8a}
+.res{font:10px 'Press Start 2P',monospace;color:var(--gr)}
+.empty{text-align:center;padding:40px 10px}
+.empty .fc{width:56px;height:56px;margin:0 auto 16px;background:linear-gradient(#fff9c8,#ffb820);clip-path:polygon(22% 0,78% 0,78% 8%,100% 8%,100% 42%,86% 42%,74% 58%,62% 58%,62% 70%,82% 80%,82% 100%,18% 100%,18% 80%,38% 70%,38% 58%,26% 58%,14% 42%,0 42%,0 8%,22% 8%);animation:fl 2s steps(4) infinite}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:3px dotted #3a4aa8;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:var(--ink);font:24px 'VT323',monospace;cursor:pointer;text-align:left}
+.set:last-of-type{border-bottom:0}
+.sw{width:50px;height:24px;flex:none;background:#1a1a60;box-shadow:0 0 0 3px var(--c)}
+.sw::after{content:"";display:block;width:20px;height:20px;margin:2px;background:#6b6bb0;transition:transform .15s steps(3)}
+.set[aria-pressed=true] .sw::after{transform:translateX(26px);background:var(--gr)}
+.sum div{display:flex;justify-content:space-between;padding:6px 0;font-size:25px}.sum b{font:12px 'Press Start 2P',monospace;color:var(--c)}
+.ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-top:56px;padding:26px 0;border-top:4px solid #3a2a9e}
+.ft ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}.ft a{color:var(--ink);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:12px 16px;font:11px 'Press Start 2P',monospace;background:var(--gr);color:#04051c;box-shadow:0 0 0 4px #04051c;display:none}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.n{grid-template-columns:auto 1fr}.meta{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div><div class="crt"></div>
+<div class="wrap">
+  <nav class="nav">
+    <a class="lg" href="#"><i></i>TEAMCHILL</a>
+    <ul><li><a href="#">Home</a></li><li><a href="#">Discover</a></li><li><a href="#">Team</a></li><li><a href="#">Chat</a></li><li><a class="on" href="#">Notifications<span class="cnt" id="navCnt">0</span></a></li><li><a href="#">Profile</a></li></ul>
+  </nav>
+
+  <div class="head">
+    <div><h1>NOTIFICATIONS</h1><div class="sub" id="sub">Be the first to know when there’s a match.</div></div>
+    <button class="b vi sm" id="readAll">MARK ALL READ</button>
+  </div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" aria-selected="true" data-f="all">ALL</button>
+    <button class="tab" role="tab" aria-selected="false" data-f="match">MATCHES</button>
+    <button class="tab" role="tab" aria-selected="false" data-f="team">TEAM</button>
+    <button class="tab" role="tab" aria-selected="false" data-f="chat">CHAT</button>
+    <button class="tab" role="tab" aria-selected="false" data-f="sys">SYSTEM</button>
+  </div>
+
+  <div class="cols">
+    <section class="card" style="--c:#ff9a5a"><h3>INBOX</h3><div id="list" aria-live="polite"></div></section>
+    <aside style="display:flex;flex-direction:column;gap:26px">
+      <div class="card sum" style="--c:#6fe0ff"><h3>SUMMARY</h3>
+        <div><span>Unread</span><b id="sU">0</b></div><div><span>Pending requests</span><b id="sP">0</b></div><div><span>Total</span><b id="sT">0</b></div>
+      </div>
+      <div class="card" style="--c:#b08aff"><h3>ALERT SETTINGS</h3>
+        <button class="set" aria-pressed="true" data-k="match"><span>New matches</span><span class="sw"></span></button>
+        <button class="set" aria-pressed="true" data-k="team"><span>Team requests</span><span class="sw"></span></button>
+        <button class="set" aria-pressed="true" data-k="chat"><span>Chat messages</span><span class="sw"></span></button>
+        <button class="set" aria-pressed="true" data-k="sys"><span>Deadline reminders</span><span class="sw"></span></button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="ft"><a class="lg" href="#"><i></i>TEAMCHILL</a>
+    <ul><li><a href="#">Discover</a></li><li><a href="#">Team</a></li><li><a href="#">Chat</a></li><li><a href="#">Profile</a></li></ul><span>© TeamChill · Chillll.</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+$('#stars').innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*1.6}s"></i>`).join('');
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',1800)};
+const T={match:{c:'#ffd27a',i:'♥'},team:{c:'#6fe0ff',i:'▲'},chat:{c:'#7dffb0',i:'✉'},sys:{c:'#b08aff',i:'★'}};
+let items=[
+ {id:1,t:'match',g:'Today',h:'NEW MATCH!',p:'You and Dina matched for UI/UX Contest. Say hi and start planning.',w:'2m',un:1,a:['OPEN CHAT']},
+ {id:2,t:'team',g:'Today',h:'JOIN REQUEST',p:'Bayu (Frontend) wants to join Party Beta. Your party needs 2 more members.',w:'18m',un:1,a:['ACCEPT','DECLINE'],req:1},
+ {id:3,t:'chat',g:'Today',h:'PARTY ALPHA',p:'Sari: “Kickoff call tonight at 8, who’s in?”',w:'1h',un:1,a:['OPEN CHAT']},
+ {id:4,t:'sys',g:'Today',h:'DEADLINE IN 3 DAYS',p:'Hackathon Contest registration closes soon. Lock in your party.',w:'3h',un:0,a:[]},
+ {id:5,t:'team',g:'Earlier',h:'REQUEST ACCEPTED',p:'Party Gamma accepted you as Presenter. Slots are now 2/3.',w:'Yesterday',un:0,a:['VIEW TEAM']},
+ {id:6,t:'match',g:'Earlier',h:'NEW MATCH!',p:'You matched with Raka, a Data Science player.',w:'Yesterday',un:0,a:['OPEN CHAT']},
+ {id:7,t:'sys',g:'Earlier',h:'BADGE UNLOCKED',p:'Finalist badge added to your profile.',w:'2d',un:0,a:['VIEW PROFILE']}
+];
+let f='all',prefs={match:1,team:1,chat:1,sys:1};
+function draw(){
+  const vis=items.filter(n=>(f==='all'||n.t===f)&&prefs[n.t]);
+  let h='',last='';
+  vis.forEach(n=>{
+    if(n.g!==last){h+=`<div class="grp">${n.g.toUpperCase()}</div>`;last=n.g}
+    const c=T[n.t].c;
+    h+=`<div class="n ${n.un?'un':''}" style="--c:${c}" data-id="${n.id}"><div class="ic">${T[n.t].i}</div>
+    <div><b>${n.h}</b><p>${n.p}</p>${n.done?`<span class="res">${n.done}</span>`:n.a.length?`<div class="acts">${n.a.map((a,i)=>`<button class="b sm ${a==='DECLINE'?'no':''}" data-a="${a}">${a}</button>`).join('')}</div>`:''}</div>
+    <div class="meta"><span>${n.w}</span>${n.un?'<i class="dot"></i>':''}<button class="x" data-x="1" aria-label="Dismiss">X</button></div></div>`;
+  });
+  $('#list').innerHTML=h||`<div class="empty"><div class="fc"></div><div class="px" style="font:12px/1.8 'Press Start 2P',monospace;color:#fff">ALL CAUGHT UP</div><p style="font-size:26px;color:var(--cy);margin:8px 0 0">Nothing here. Chillll.</p></div>`;
+  const u=items.filter(n=>n.un&&prefs[n.t]).length;
+  $('#navCnt').textContent=u;$('#navCnt').style.display=u?'inline-block':'none';
+  $('#sU').textContent=u;$('#sP').textContent=items.filter(n=>n.req&&!n.done).length;$('#sT').textContent=items.length;
+}
+$('#list').addEventListener('click',e=>{
+  const el=e.target.closest('.n');if(!el)return;const n=items.find(x=>x.id==el.dataset.id);
+  if(e.target.dataset.x){items=items.filter(x=>x!==n);toast('DISMISSED');return draw()}
+  n.un=0;
+  const a=e.target.dataset.a;
+  if(a==='ACCEPT'){n.done='✓ BAYU JOINED YOUR PARTY';n.h='REQUEST ACCEPTED'}
+  else if(a==='DECLINE'){n.done='REQUEST DECLINED';n.req=0}
+  else if(a)toast(a+' (DEMO)');
+  draw();
+});
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;f=t.dataset.f;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));draw()};
+$('#readAll').onclick=()=>{items.forEach(n=>n.un=0);draw();toast('ALL MARKED READ')};
+document.querySelectorAll('.set').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);prefs[b.dataset.k]=on?1:0;draw();toast(on?'ALERTS ON':'ALERTS MUTED')});
+draw();
+</script>
+</body></html>
