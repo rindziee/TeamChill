@@ -2,6 +2,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.http import HttpResponse
 from django.urls import reverse
+from django.conf import settings
+
 import requests
 import xml.etree.ElementTree as ET
 
@@ -29,7 +31,7 @@ def sso_login(request):
     service = request.build_absolute_uri(reverse("accounts:login"))
     if ticket:
         response = requests.get(
-            "https://sso.ui.ac.id/cas2/serviceValidate",
+            settings.SSO_SERVER_URL + "serviceValidate",
             params={"ticket": ticket, "service": service},
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=10,
@@ -46,6 +48,6 @@ def sso_login(request):
         login(request, user)
         return redirect("core:home")
     else:
-        return redirect(f"https://sso.ui.ac.id/cas2/login?{urlencode({'service':service})}")
+        return redirect(settings.SSO_SERVER_URL + f"login?{urlencode({'service':service})}")
 
 # TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD

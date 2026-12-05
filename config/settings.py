@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-ganti-di-production")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
@@ -72,12 +74,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",  # buat /admin
 ]
 
-# --- SSO UI: DITUNDA dulu, login pakai username+password Django ---
-# TODO: error terakhir = ParseError saat validasi ticket (django-cas-ng).
-# Opsi nanti: lihat response mentah SSO UI, atau pakai library django-sso-ui.
-# CAS_SERVER_URL = "https://sso.ui.ac.id/cas2/"
-# CAS_VERSION = "2"
-# CAS_CREATE_USER = True
+SSO_SERVER_URL = "https://sso.ui.ac.id/cas2/"
 
 # Wajib isi profil sebelum akses fitur lain? Dimatiin dulu selama dev.
 REQUIRE_PROFILE = False
