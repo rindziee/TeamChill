@@ -51,3 +51,9 @@ def sso_login(request):
         return redirect(settings.SSO_SERVER_URL + f"login?{urlencode({'service':service})}")
 
 # TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD
+@login_required
+def profile_detail(request):
+    profile = getattr(request.user, "profile", None)
+    if profile is None:  # belum isi profil
+        return redirect("accounts:profile_edit")
+    return render(request, "accounts/profile_detail.html", {"profile": profile})
