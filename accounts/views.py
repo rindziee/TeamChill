@@ -43,7 +43,13 @@ def sso_login(request):
         ns = {"cas": "http://www.yale.edu/tp/cas"}
         username = root.findtext("cas:authenticationSuccess/cas:user", namespaces=ns)
         if username is None:
+            login_url = settings.SSO_SERVER_URL.rstrip("/") + "/login?" + urlencode({"service": service})
+            if not request.session.get("sso_retry"):
+                request.session["sso_retry"] = True
+                return redirect(login_url)
+            request.session.pop("sso_retry", None)
             return HttpResponse("Login SSO gagal", status=401)
+        request.session.pop("sso_retry", None)
         User = get_user_model()
         user, created = User.objects.get_or_create(username=username)
         login(request, user)
