@@ -1,0 +1,14 @@
+{# Navbar semua page (kecuali landing) #}
+{% with app=request.resolver_match.app_name view=request.resolver_match.view_name %}
+<nav class="nav">
+  <a class="lg px" href="{% url 'core:home' %}"><i class="hrt"></i>TEAMCHILL</a>
+  <ul>
+    <li><a href="{% url 'core:home' %}" class="{% if view == 'core:home' %}on{% endif %}">Home</a></li>
+    <li><a href="{% url 'matching:swipe' %}" class="{% if app == 'matching' %}on{% endif %}">Discover</a></li>
+    <li><a href="{% url 'teams:list' %}" class="{% if app == 'teams' %}on{% endif %}">Tim</a></li>
+    <li><a href="{% url 'chat:inbox' %}" class="{% if app == 'chat' %}on{% endif %}">Chat</a></li>
+    <li><a href="{% url 'notifications:list' %}" class="{% if app == 'notifications' %}on{% endif %}">Notifikasi{% if unread_notifications %}<span class="cnt">{{ unread_notifications }}</span>{% endif %}</a></li>
+    <li><a href="{% url 'accounts:profile_edit' %}" class="{% if app == 'accounts' %}on{% endif %}">Profil</a></li>
+  </ul>
+</nav>
+{% endwith %}

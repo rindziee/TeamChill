@@ -1,0 +1,38 @@
+/* TeamChill navbar + footer */
+:root{
+  color-scheme:dark;
+  --line:#4a55b4;--mut:#b3bbe6;
+  --cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--pk:#ff8ab8;
+  --px:'Press Start 2P',monospace;
+  --heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23e9e2ff' d='M1 0h4v1h1V0h4v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1z'/%3E%3Cpath fill='%232b3a8f' d='M1 1h4v1h.5v7H5V8H4V7H3V6H2V5H1z'/%3E%3Cpath fill='%23e5677c' d='M5.5 2H6V1h4v4H9v1H8v1H7v1H6v1h-.5z'/%3E%3Cpath fill='%237d8fe0' d='M2 2h2v1H3v1H2z'/%3E%3Cpath fill='%23ffc4cd' d='M7 2h2v1H7z'/%3E%3C/svg%3E");
+}
+.px{font-family:var(--px);font-weight:400}
+.hrt{display:inline-block;width:1.25em;height:1.14em;vertical-align:-.18em;background:var(--heart) center/contain no-repeat;image-rendering:pixelated}
+.lg{display:flex;align-items:center;gap:12px;font-size:18px;color:#fff6c0;text-decoration:none}
+.lg .hrt{width:26px;height:24px}
+
+/* ---------- NAVBAR ---------- */
+.nav{box-sizing:border-box;font-family:'VT323',monospace;line-height:1.25;letter-spacing:.2px;position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:100vw;margin-left:calc(50% - 50vw);padding:26px 64px;background:transparent}
+.nav ul{display:flex;flex-wrap:wrap;gap:34px;list-style:none;margin:0;padding:0}
+.nav a{display:flex;align-items:center;font-size:28px;color:var(--go);text-decoration:none;border-bottom:3px solid transparent}
+.nav li:nth-child(2) a{color:var(--cy)}.nav li:nth-child(3) a{color:var(--pk)}.nav li:nth-child(4) a{color:var(--gr)}.nav li:nth-child(5) a{color:#ff9a5a}.nav li:nth-child(6) a{color:var(--vi)}
+.nav a:hover,.nav a.on{border-bottom-color:currentColor}
+.cnt{margin-left:8px;min-width:20px;padding:0 5px;background:#ff5a7a;color:#fff;font:9px/18px var(--px);text-align:center}
+@media(max-width:860px){
+  .nav{justify-content:center;gap:8px;padding:14px 16px}.nav ul{justify-content:center;gap:6px 14px;width:100%}.nav a{font-size:22px}
+}
+
+/* ---------- FOOTER ---------- */
+.ft{box-sizing:border-box;font-family:'VT323',monospace;line-height:1.25;letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;width:100vw;margin-left:calc(50% - 50vw);padding:30px max(44px,calc(50vw - 620px));background:#141650;border-top:4px solid var(--line)}
+.ft .lg{font-size:13px}.ft .lg .hrt{width:20px;height:18px}
+.ft ul{display:flex;flex-wrap:wrap;gap:22px;list-style:none;margin:0;padding:0}.ft a:not(.lg){color:var(--mut);text-decoration:none}.ft a:hover{color:#fff}.ft>span{font-size:19px;color:var(--mut)}
+@media(max-width:860px){
+  .ft{padding-left:18px;padding-right:18px}
+}
+
+/* navbar landing: tombol Sign Up + melayang transparan di atas hero */
+.nav:has(.nav-cta){position:absolute;top:0;left:0;width:100%;margin-left:0}
+.nav a.nav-cta{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;font:9px var(--px);color:#04051c;border:0;cursor:pointer;
+  background:linear-gradient(#ffeab8,var(--go));box-shadow:0 6px 0 #8a6a2a,0 0 0 4px #04051c;transition:transform .1s steps(2)}
+.nav a.nav-cta:hover{transform:translateY(-3px)}.nav a.nav-cta:active{transform:translateY(3px)}
+@media(max-width:860px){.nav .lg{order:1}.nav a.nav-cta{order:2}.nav ul{order:3}}

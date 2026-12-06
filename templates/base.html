@@ -1,37 +1,32 @@
+{% load static %}
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Partner Lomba{% endblock %}</title>
-  <!-- Tailwind via CDN untuk dev. Nanti ganti ke build proper (django-tailwind-cli / Tailwind CLI). -->
+  <title>{% block title %}TeamChill{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-900">
-  {% if user.is_authenticated %}
-  {% with app=request.resolver_match.app_name view=request.resolver_match.view_name %}
-  <!-- Mobile: bottom nav. Desktop (md+): top nav. -->
-  <nav class="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t bg-white py-2 text-sm md:static md:justify-start md:gap-6 md:border-b md:border-t-0 md:px-6 md:py-3">
-    <a href="{% url 'core:home' %}"          class="{% if view == 'core:home' %}font-semibold text-indigo-600{% endif %}">Home</a>
-    <a href="{% url 'matching:swipe' %}"     class="{% if app == 'matching' %}font-semibold text-indigo-600{% endif %}">Discover</a>
-    <a href="{% url 'teams:list' %}"         class="{% if app == 'teams' %}font-semibold text-indigo-600{% endif %}">Tim</a>
-    <a href="{% url 'chat:inbox' %}"         class="{% if app == 'chat' %}font-semibold text-indigo-600{% endif %}">Chat</a>
-    <a href="{% url 'notifications:list' %}" class="relative {% if app == 'notifications' %}font-semibold text-indigo-600{% endif %}">
-      Notifikasi{% if unread_notifications %}<span class="ml-1 rounded-full bg-red-500 px-1.5 text-xs text-white">{{ unread_notifications }}</span>{% endif %}
-    </a>
-    <a href="{% url 'accounts:profile_edit' %}" class="{% if app == 'accounts' %}font-semibold text-indigo-600{% endif %}">Profil</a>
-  </nav>
-  {% endwith %}
-  {% endif %}
+<body class="bg-[#04051c] text-white">
+{% block navbar %}
+{% if user.is_authenticated %}{% include "partials/navbar.html" %}{% endif %}
+{% endblock %}
 
-  <main class="mx-auto max-w-3xl p-4 pb-20 md:pb-4">
-    {% if user.is_authenticated and active_competition %}
-    <div class="mb-3 inline-block rounded-full bg-indigo-100 px-3 py-1 text-sm text-indigo-700">
-      Cari tim: {{ active_competition.name }} &middot; <a class="underline" href="{% url 'core:home' %}">ganti</a>
-    </div>
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+{% block main %}
+<main class="mx-auto max-w-3xl p-4 pb-4">
+  {% if user.is_authenticated and active_competition %}
+  <div class="mb-3 inline-block rounded-full bg-indigo-100 px-3 py-1 text-sm text-indigo-700">
+    Cari tim: {{ active_competition.name }} &middot; <a class="underline" href="{% url 'core:home' %}">ganti</a>
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+{% block footer %}{% include "partials/footer.html" %}{% endblock %}
 </body>
 </html>
