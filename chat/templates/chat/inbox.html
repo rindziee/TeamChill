@@ -37,8 +37,8 @@
 .tc-chat .sf4{background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAANklEQVR42mNgQAP5D/7/RxdjYiACEKWIEZlz4QvCKgMeRrgcC7ob9LkZGC5+RXUbUSYx0Nd3AEM9F0OZiVYyAAAAAElFTkSuQmCC')}
 .tc-chat .sfp{width:10px;height:10px;background:#dfe6ff;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
 @keyframes tc-tw{50%{opacity:.08}}
-.tc-chat .wrap{position:relative;z-index:2;max-width:1328px;margin:0 auto;padding:0 44px}
-.tc-chat .ttl{margin:30px 4px 18px;font:16px var(--px);color:var(--go);text-shadow:3px 3px 0 #0b0d33}
+.tc-chat .wrap{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:0 32px}
+.tc-chat .ttl{margin:16px 4px 12px;font:16px var(--px);color:var(--go);text-shadow:3px 3px 0 #0b0d33}
 .tc-chat .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;font:11px var(--px);border:0;cursor:pointer;text-decoration:none;color:#04051c;
   background:linear-gradient(color-mix(in srgb,var(--c,var(--go)) 45%,#fff),var(--c,var(--go)));box-shadow:0 6px 0 color-mix(in srgb,var(--c,var(--go)) 45%,#000),0 0 0 4px #04051c;transition:transform .1s steps(2)}
 .tc-chat .b:hover{transform:translateY(-3px)}
@@ -49,7 +49,7 @@
 .tc-chat .b.gr{--c:var(--gr)}
 .tc-chat .b.no{background:transparent;color:var(--pk);box-shadow:inset 0 0 0 3px var(--pk),0 0 0 4px #04051c}
 .tc-chat .b.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--line2),0 0 0 4px #04051c}
-.tc-chat .chat{position:relative;display:grid;grid-template-columns:290px 1fr 270px;height:clamp(600px,calc(100vh - 150px),860px);margin:4px 4px 28px;background:#222683;box-shadow:0 0 0 4px var(--vi),0 0 0 8px #0b0d33,10px 12px 0 8px rgba(2,3,15,.6),0 0 48px rgba(176,138,255,.28)}
+.tc-chat .chat{position:relative;display:grid;grid-template-columns:240px 1fr 230px;height:clamp(460px,calc(100vh - 230px),620px);margin:4px 4px 18px;background:#222683;box-shadow:0 0 0 4px var(--vi),0 0 0 8px #0b0d33,10px 12px 0 8px rgba(2,3,15,.6),0 0 48px rgba(176,138,255,.28)}
 .tc-chat .chat>*{min-width:0;min-height:0;display:flex;flex-direction:column}
 .tc-chat .rooms,.tc-chat .info{background:#2b3095}
 .tc-chat .rooms{border-right:4px solid #0b0d33}
@@ -129,8 +129,8 @@
 .tc-chat .newc{margin:12px 14px}
 .tc-chat .scn{position:relative;width:100%;aspect-ratio:400/66}
 .tc-chat .land{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:400/44;background:var(--land) 0 0/100% 100% no-repeat;image-rendering:pixelated}
-@media(max-width:1100px){.tc-chat .chat{grid-template-columns:270px 1fr}
-.tc-chat .info{display:none;position:absolute;right:0;top:0;bottom:0;width:260px;z-index:5}
+@media(max-width:1100px){.tc-chat .chat{grid-template-columns:230px 1fr}
+.tc-chat .info{display:none;position:absolute;right:0;top:0;bottom:0;width:250px;z-index:5}
 .tc-chat .chat.show-info .info{display:flex}
 }
 @media(max-width:860px){.tc-chat .wrap{padding:0 18px}
@@ -146,6 +146,16 @@ body:has(.tc-chat){overflow-x:hidden;overflow-x:clip}
 .tc-chat{width:100vw;margin-left:calc(50% - 50vw);isolation:isolate}
 .tc-chat .scn{position:relative;z-index:2}
 .tc-chat .wrap{padding-top:1px;padding-bottom:1px}
+
+/* --- empty state (user baru: belum punya tim / match) --- */
+.tc-chat .es{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;background:#1b1f74}
+.tc-chat .es h2{margin:0;font:12px var(--px);line-height:1.8;color:var(--go)}
+.tc-chat .es p{margin:0;max-width:440px;color:var(--mut)}
+.tc-chat .es div{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.tc-chat .chat.no-room .ch,.tc-chat .chat.no-room .pin,.tc-chat .chat.no-room .msgs,.tc-chat .chat.no-room .typing,.tc-chat .chat.no-room .rbar,.tc-chat .chat.no-room .comp{display:none!important}
+.tc-chat #tc-roomList li.empty div{flex:1;min-width:0;line-height:1.3}
+.tc-chat #tc-roomList li.empty .b{margin:2px 4px 2px 0}
+.tc-chat .info .b.no{text-align:center}
 </style>
 
 <div class="tc-chat" id="tc-root">
@@ -167,6 +177,11 @@ body:has(.tc-chat){overflow-x:hidden;overflow-x:clip}
         <div class="stk" id="tc-stk"></div>
         <button class="b sm ghost" id="tc-infoBtn" type="button">INFO</button>
       </header>
+      <div class="es" id="tc-empty" hidden>
+        <h2>BELUM ADA CHAT</h2>
+        <p>Chat tim kebuka otomatis pas kamu gabung atau bikin tim. DM kebuka pas kamu match sama seseorang di Discover.</p>
+        <div><a class="b cy" href="{% url 'matching:swipe' %}">CARI PARTNER</a><a class="b vi" href="{% url 'teams:list' %}">LIHAT TIM</a></div>
+      </div>
       <div class="pin" id="tc-pin"><b>PINNED</b><span></span></div>
       <div class="msgs" id="tc-msgs"></div>
       <div class="typing" id="tc-typing" hidden><span></span> is typing<i></i><i></i><i></i></div>
@@ -184,57 +199,152 @@ body:has(.tc-chat){overflow-x:hidden;overflow-x:clip}
 </div>
 <script>
 (function(){
-const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),hm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),hm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
 const pick=()=>{const r=Math.random();return r<.5?'sd':r<.6?'sdm':r<.7?'sdg':r<.8?'sdc':r<.86?'sf sf1':r<.9?'sf sf2':r<.93?'sf sf3':r<.95?'sf sf4':'sf sfp'};
 $('#tc-stars').innerHTML=Array.from({length:100},(_,i)=>{const x=i%2?(i%4==1?Math.random()*9:91+Math.random()*9):Math.random()*100,c=[pick(),i%3==0&&'t'].filter(Boolean).join(' ');return `<i class="${c}" style="left:${x.toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--o:${(.4+Math.random()*.4).toFixed(2)};--d:${(4+Math.random()*4).toFixed(1)}s"></i>`}).join('');
 
-/* ---- DATA CONTOH (ganti dari Django: context / JSON) ---- */
-const P={me:{u:"rafi",n:"Rafi",r:"UI/UX Designer",c:"#ffd27a"},bayu:{u:"bayu",n:"Bayu K.",r:"Frontend Developer",c:"#6fe0ff"},sari:{u:"sari",n:"Sari W.",r:"Product & Pitch Lead",c:"#ff8ab8"},raka:{u:"raka",n:"Raka D.",r:"Data & ML Engineer",c:"#7dffb0"},dina:{u:"dina",n:"Dina A.",r:"Deck Designer",c:"#b08aff"}};
-/* ---- LINK PROFIL: klik foto -> halaman VIEW profile orang itu. Edit profile = /profile/edit/ (dari halaman profile sendiri) ---- */
-const URL_PROFILE=u=>"/profile/"+u+"/";
-const av=k=>`<a class="ph sm" href="${URL_PROFILE(P[k].u)}" title="${P[k].n}" style="--c:${P[k].c}"><!-- FOTO --></a>`;
-const M=a=>a.map(([w,x,at])=>({w,x,at,rx:0,rep:null}));
-const ROOMS=[
-{id:"alpha",t:"party",pin:"Demo rehearsal · Fri 20:00 (Meet)",name:"TEAM ALPHA",sub:"Hackathon Contest",c:"#ffd27a",un:2,p:70,m:["me","bayu","sari"],msgs:M([["sys","Team created · Hackathon Contest"],["sari","Welcome team! Deadline is in 3 days, let's plan the pitch.","19:42"],["bayu","I'll start the landing page layout tonight.","19:48"],["me","Nice! I'll prepare the Figma prototype.","19:51"],["sari","Perfect. Demo rehearsal on Friday?","20:05"],["bayu","Friday works for me.","20:06"]])},
-{id:"gamma",t:"party",pin:"Outline due tomorrow 12:00",name:"TEAM GAMMA",sub:"Business Case",c:"#ff8ab8",un:0,p:40,m:["me","sari","dina"],msgs:M([["sys","Dina joined the team"],["dina","Hi! I can handle the deck design.","18:10"],["me","Great, sending the outline soon.","18:14"]])},
-{id:"data",t:"party",pin:"Model v1 review · Sat",name:"DATA SQUAD",sub:"Data Science Cup",c:"#7dffb0",un:1,p:55,m:["me","raka"],msgs:M([["raka","Dataset is cleaned, ready for modeling.","17:30"],["raka","Need a story viz layout from you.","17:31"]])},
-{id:"bayu",t:"dm",name:"Bayu K.",sub:"Frontend Developer",c:"#6fe0ff",un:0,m:["me","bayu"],msgs:M([["bayu","Can you review my component later?","16:02"],["me","Sure, send me the link.","16:05"]])},
-{id:"sari",t:"dm",name:"Sari W.",sub:"Product & Pitch Lead",c:"#ff8ab8",un:1,m:["me","sari"],msgs:M([["sari","Thanks for joining Team Alpha!","15:20"]])},
-{id:"dina",t:"dm",name:"Dina A.",sub:"Deck Designer",c:"#b08aff",un:0,m:["me","dina"],msgs:M([["dina","Deck template is ready for you.","14:40"]])}
-];
-const RE=["Sounds good!","Noted, I'll take care of it.","Let's sync tomorrow morning.","Nice work, keep going!","Can you share the file?","On it!"];
-let tab="party",cur="alpha",rep=null;const R=()=>ROOMS.find(r=>r.id==cur),box=$("#tc-chat");
+/* ---- BACKEND: polling ke /chat/api/... (lihat chat/views.py) ---- */
+const API="{% url 'chat:inbox' %}api/",CSRF="{{ csrf_token }}",URL_TEAMS="{% url 'teams:list' %}",URL_DISCOVER="{% url 'matching:swipe' %}";
+let ROOMS=[],cur=null,tab="party",rep=null,MSG=[],hasMore=false,contactMode=false,contacts=[],lastPing=0,sending=false,dead=false,pollBusy=false;
+const box=$("#tc-chat"),R=()=>ROOMS.find(r=>r.id==cur),inp=$("#tc-inp");
+const T=iso=>new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});
+const dk=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+const dayLabel=iso=>{const d=new Date(iso),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);return dk(d)==dk(n)?"TODAY":dk(d)==dk(y)?"YESTERDAY":d.toLocaleDateString([],{day:"2-digit",month:"short"}).toUpperCase()};
+const fmtDate=s=>new Date(s+"T00:00:00").toLocaleDateString([],{day:"2-digit",month:"short",year:"numeric"});
+
+async function api(path,o={}){
+ const init={method:"GET",credentials:"same-origin",headers:{Accept:"application/json"}};
+ if(o.body!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.headers["X-CSRFToken"]=CSRF;init.body=JSON.stringify(o.body)}
+ let r;try{r=await fetch(API+path,init)}catch(e){throw Object.assign(new Error("Koneksi putus"),{status:0})}
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok)throw Object.assign(new Error((d&&d.error)||"Error "+r.status),{status:r.status});
+ if(d===null)throw Object.assign(new Error("Respon server gak valid"),{status:r.redirected?401:500});
+ return d}
+function fail(e){if(e.status==401){dead=true;toast("Sesi habis, login lagi")}else console.warn("chat:",e.message)}
 
 /* ---- RENDER ---- */
 function toast(t){const e=$("#tc-toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
-function rooms(){const q=$("#tc-q").value.toLowerCase(),l=ROOMS.filter(r=>r.t==tab&&r.name.toLowerCase().includes(q));
- $("#tc-roomList").innerHTML=l.map(r=>{const g=r.msgs[r.msgs.length-1];return `<li data-id="${r.id}" class="${r.id==cur?"on":""}" style="--c:${r.c}"><div class="ph"></div><div class="rt"><b>${r.name}</b><small>${g?esc((g.w=="me"?"You: ":"")+g.x):""}</small></div>${r.un?`<span class="un">${r.un}</span>`:""}</li>`}).join("")||'<li class="empty">No chats found.</li>'}
-function draw(){const r=R();$("#tc-cTitle").textContent=r.name;$("#tc-cSub").textContent=r.sub+" · "+r.m.length+" members";$("#tc-cPh").style.setProperty("--c",r.c);const o=r.t=="dm"?r.m.find(k=>k!="me"):null,h=$("#tc-cPh");o?h.href=URL_PROFILE(P[o].u):h.removeAttribute("href");$("#tc-stk").innerHTML=r.m.filter(k=>k!="me").slice(0,3).map(k=>av(k)).join("");const pn=$("#tc-pin");pn.hidden=!r.pin;pn.lastElementChild.textContent=r.pin||"";
- $("#tc-msgs").innerHTML='<div class="day">TODAY</div>'+r.msgs.map((g,i)=>{if(g.w=="sys")return `<div class="sys">${esc(g.x)}</div>`;const me=g.w=="me",p=P[g.w];
-  return `<div class="row ${me?"me":""}" style="--c:${p.c}">${me?"":av(g.w)}<div class="m">${me?"":`<b class="nm">${p.n}</b>`}${g.rep!=null?`<q>${esc(r.msgs[g.rep].x)}</q>`:""}<span>${esc(g.x)}</span><div class="mf"><small>${g.at}</small><button data-rx="${i}" class="${g.rx?"on":""}" type="button"><i class="hrt"></i>${g.rx||""}</button><button data-rp="${i}" type="button">↩</button></div></div></div>`}).join("");
- $("#tc-msgs").scrollTop=1e9}
-function info(){const r=R();$("#tc-infoPane").innerHTML=`<h3>${r.t=="party"?"MEMBERS":"PROFILE"}</h3>`+r.m.map(k=>`<div class="mb" style="--c:${P[k].c}">${av(k)}<div><b>${P[k].n}${k=="me"?" (you)":""}</b><small>${P[k].r}</small></div><i></i></div>`).join("")+(r.t=="party"?`<div class="q"><small>QUEST</small><b>${r.sub}</b><div class="bar"><i style="width:${r.p}%"></i></div></div><button class="b no sm" id="tc-leave" type="button">LEAVE TEAM</button>`:"")}
-function open(id){cur=id;R().un=0;rep=null;bar();$("#tc-typing").hidden=true;rooms();draw();info();box.classList.add("in-conv");box.classList.remove("show-info")}
-function bar(){const b=$("#tc-rbar");b.hidden=rep==null;if(rep!=null)b.firstChild.textContent="↩ "+R().msgs[rep].x}
+const ph=u=>u&&u.photo?`<img src="${esc(u.photo)}" alt="">`:"";
+const av=u=>`<a class="ph sm"${u.profile_url?` href="${esc(u.profile_url)}"`:""} title="${esc(u.name)}" style="--c:${u.color}">${ph(u)}</a>`;
+const roomIcon=r=>r.photo?`<img src="${esc(r.photo)}" alt="">`:"";
+const links=`<a class="b sm cy" href="${URL_DISCOVER}">DISCOVER</a> <a class="b sm vi" href="${URL_TEAMS}">TIM</a>`;
+function tabs(){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab))}
+function newBtn(){$("#tc-newc").textContent=contactMode?"✕ CANCEL":"+ NEW CHAT"}
+function emptyLi(q){
+ if(q)return '<li class="empty"><div>No chats found.</div></li>';
+ if(ROOMS.length)return `<li class="empty"><div>${tab=="party"?"Belum ada chat tim.":"Belum ada DM."}</div></li>`;
+ return `<li class="empty"><div>Belum ada chat.<br>Chat tim kebuka pas kamu gabung / bikin tim, DM kebuka pas kamu match di Discover.<br><br>${links}</div></li>`}
+function rooms(){
+ const ul=$("#tc-roomList");
+ if(contactMode){
+  ul.innerHTML=contacts.length?contacts.map(u=>`<li data-u="${esc(u.username)}" style="--c:${u.color}"><div class="ph">${ph(u)}</div><div class="rt"><b>${esc(u.name)}</b><small>${esc(u.role||(u.via=="match"?"Match":"Satu tim"))}</small></div></li>`).join(""):`<li class="empty"><div>Belum ada orang yang bisa kamu chat.<br>Kamu bisa DM orang yang satu tim atau udah match sama kamu.<br><br>${links}</div></li>`;
+  return}
+ const q=$("#tc-q").value.toLowerCase(),l=ROOMS.filter(r=>r.kind==tab&&r.name.toLowerCase().includes(q));
+ ul.innerHTML=l.map(r=>{const g=r.last,pv=g?(g.system||!g.mine?"":"You: ")+g.text:"";return `<li data-id="${r.id}" class="${r.id==cur?"on":""}" style="--c:${r.color}"><div class="ph">${roomIcon(r)}</div><div class="rt"><b>${esc(r.name)}</b><small>${esc(pv)}</small></div>${r.unread?`<span class="un">${r.unread>99?"99+":r.unread}</span>`:""}</li>`}).join("")||emptyLi(q)}
+function head(){
+ const r=R();box.classList.toggle("no-room",!r);$("#tc-empty").hidden=!!r;
+ if(!r)return;
+ const other=r.kind=="dm"?r.members.find(m=>!m.me):null,h=$("#tc-cPh");
+ $("#tc-cTitle").textContent=r.name;
+ $("#tc-cSub").textContent=r.kind=="dm"?(r.sub||""):(r.sub+" · "+r.members.length+" members");
+ h.style.setProperty("--c",r.color);h.innerHTML=r.kind=="dm"?roomIcon(r):"";
+ if(other&&other.profile_url)h.href=other.profile_url;else h.removeAttribute("href");
+ $("#tc-stk").innerHTML=r.members.filter(m=>!m.me).slice(0,3).map(u=>av(u)).join("");
+ const pn=$("#tc-pin");pn.hidden=!r.pin;pn.lastElementChild.textContent=r.pin||""}
+function msgsHtml(){
+ let last="",h=hasMore?'<button class="b sm ghost" data-older type="button" style="align-self:center">↑ OLDER</button>':"";
+ MSG.forEach(m=>{
+  const k=dk(new Date(m.created_at));if(k!=last){h+=`<div class="day">${dayLabel(m.created_at)}</div>`;last=k}
+  if(m.kind=="system"){h+=`<div class="sys">${esc(m.text)}</div>`;return}
+  const me=m.mine,u=m.sender||{name:"(akun dihapus)",color:"#b3bbe6",profile_url:"",photo:""};
+  h+=`<div class="row ${me?"me":""}" style="--c:${u.color}">${me?"":av(u)}<div class="m">${me?"":`<b class="nm">${esc(u.name)}</b>`}${m.reply_to?`<q>${esc((m.reply_to.name?m.reply_to.name+": ":"")+m.reply_to.text)}</q>`:""}<span>${esc(m.text)}</span><div class="mf"><small>${T(m.created_at)}</small><button data-rx="${m.id}" class="${m.rx_mine?"on":""}" type="button"><i class="hrt"></i>${m.rx_count||""}</button><button data-rp="${m.id}" type="button">↩</button></div></div></div>`});
+ return h}
+function paintMsgs(mode){
+ if(!R())return;
+ const el=$("#tc-msgs"),top=el.scrollTop,h0=el.scrollHeight,near=h0-top-el.clientHeight<80;
+ el.innerHTML=msgsHtml();
+ if(mode=="bottom"||(mode=="keep"&&near))el.scrollTop=1e9;
+ else if(mode=="prepend")el.scrollTop=el.scrollHeight-h0+top;
+ else el.scrollTop=top}
+function info(){
+ const r=R(),el=$("#tc-infoPane");if(!r){el.innerHTML="";return}
+ el.innerHTML=`<h3>${r.kind=="party"?"MEMBERS":"PROFILE"}</h3>`+r.members.map(u=>`<div class="mb" style="--c:${u.color}">${av(u)}<div><b>${esc(u.name)}${u.me?" (you)":""}</b><small>${esc(u.role||"")}</small></div></div>`).join("")+(r.kind=="party"?(r.competition?`<div class="q"><small>QUEST</small><b>${esc(r.competition)}</b>${r.deadline?`<small>Deadline: ${esc(fmtDate(r.deadline))}</small>`:""}</div>`:"")+`<a class="b no sm" href="${URL_TEAMS}">KELOLA TIM</a>`:"")}
+function bar(){const b=$("#tc-rbar");b.hidden=!rep;if(rep)b.firstElementChild.textContent="↩ "+rep.text}
+function typing(n){const t=$("#tc-typing");if(!n.length){t.hidden=true;return}t.firstElementChild.textContent=n.join(", ");t.hidden=false}
 
-/* ---- KIRIM / TERIMA (hook backend: ganti dengan WebSocket Django Channels) ---- */
-function deliver(r,w,x){r.msgs.push({w,x,at:hm(),rx:0,rep:w=="me"?rep:null});if(w!="me"&&r.id!=cur)r.un++;rooms();if(r.id==cur)draw()}
-function send(x){const r=R();deliver(r,"me",x);rep=null;bar();const o=r.m.filter(k=>k!="me"),w=o[Math.floor(Math.random()*o.length)],t=$("#tc-typing");
- t.firstElementChild.textContent=P[w].n;t.hidden=false;
- setTimeout(()=>{if(r.id==cur)t.hidden=true;deliver(r,w,RE[Math.floor(Math.random()*RE.length)])},1300+Math.random()*900)}
+/* ---- AMBIL DATA ---- */
+async function loadRooms(first){
+ try{
+  const d=await api("rooms/");ROOMS=d.rooms||[];
+  const c=R();if(c)c.unread=0;
+  if(first){
+   const want=+new URLSearchParams(location.search).get("room")||0,t=ROOMS.find(r=>r.id==want),p=t||ROOMS.find(r=>r.kind==tab)||ROOMS[0];
+   if(p){await openRoom(p.id,{mobile:!!t});return}
+  }else if(cur!=null&&!c){cur=null;MSG=[]}
+  rooms();head();info()
+ }catch(e){fail(e);if(first)rooms()}}
+async function openRoom(id,o={}){
+ cur=id;rep=null;MSG=[];hasMore=false;bar();$("#tc-typing").hidden=true;
+ if(contactMode){contactMode=false;newBtn()}
+ const r=R();if(r){tab=r.kind;tabs();r.unread=0}
+ rooms();head();info();$("#tc-msgs").innerHTML="";
+ if(o.mobile!==false)box.classList.add("in-conv");
+ box.classList.remove("show-info");
+ await pullMessages(true)}
+async function pullMessages(initial){
+ const id=cur;if(id==null)return;
+ try{
+  const d=await api("rooms/"+id+"/messages/"+(initial?"":"?after="+(MSG.length?MSG[MSG.length-1].id:0)));
+  if(id!=cur)return;
+  if(initial){MSG=d.messages;hasMore=d.has_more;paintMsgs("bottom")}
+  else{
+   const have=new Set(MSG.map(m=>m.id));let ch=false;
+   d.messages.forEach(m=>{if(!have.has(m.id)){MSG.push(m);ch=true}});
+   Object.keys(d.reactions||{}).forEach(k=>{const v=d.reactions[k],m=MSG.find(x=>x.id==k);if(m&&(m.rx_count!=v.count||m.rx_mine!=v.mine)){m.rx_count=v.count;m.rx_mine=v.mine;ch=true}});
+   if(ch)paintMsgs("keep")}
+  typing(d.typing||[]);
+  const r=R();if(r&&r.unread){r.unread=0;rooms()}
+ }catch(e){if(id==cur)fail(e)}}
+async function loadOlder(){
+ const id=cur;if(id==null||!MSG.length)return;
+ try{const d=await api("rooms/"+id+"/messages/?before="+MSG[0].id);if(id!=cur)return;MSG=d.messages.concat(MSG);hasMore=d.has_more;paintMsgs("prepend")}catch(e){toast(e.message)}}
+async function startDm(username){
+ try{const d=await api("dm/",{body:{username}});contactMode=false;newBtn();await loadRooms();tab="dm";tabs();await openRoom(d.room_id)}catch(e){toast(e.message)}}
 
 /* ---- EVENTS ---- */
-$("#tc-roomList").onclick=e=>{const l=e.target.closest("li[data-id]");if(l)open(l.dataset.id)};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x==b));rooms()});
-$("#tc-q").oninput=rooms;$("#tc-back").onclick=()=>box.classList.remove("in-conv");$("#tc-infoBtn").onclick=()=>box.classList.toggle("show-info");$("#tc-rx").onclick=()=>{rep=null;bar()};
-$("#tc-msgs").onclick=e=>{const a=e.target.closest("[data-rx]"),b=e.target.closest("[data-rp]");
- if(a){const g=R().msgs[a.dataset.rx];g.rx=g.rx?0:1;draw()}if(b){rep=+b.dataset.rp;bar();$("#tc-inp").focus()}};
-$("#tc-infoPane").onclick=e=>{if(e.target.id=="tc-leave")toast("LEFT TEAM (demo)")};
-const inp=$("#tc-inp");inp.oninput=()=>{inp.style.height="auto";inp.style.height=inp.scrollHeight+"px"};
+$("#tc-roomList").onclick=e=>{const u=e.target.closest("li[data-u]");if(u){startDm(u.dataset.u);return}const l=e.target.closest("li[data-id]");if(l)openRoom(+l.dataset.id)};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(contactMode){contactMode=false;newBtn()}tabs();rooms()});
+$("#tc-q").oninput=()=>rooms();$("#tc-back").onclick=()=>box.classList.remove("in-conv");$("#tc-infoBtn").onclick=()=>box.classList.toggle("show-info");$("#tc-rx").onclick=()=>{rep=null;bar()};
+$("#tc-msgs").onclick=async e=>{
+ const a=e.target.closest("[data-rx]"),b=e.target.closest("[data-rp]"),o=e.target.closest("[data-older]");
+ if(a){const m=MSG.find(x=>x.id==a.dataset.rx);if(!m)return;
+  try{const d=await api("messages/"+m.id+"/react/",{body:{}});m.rx_count=d.count;m.rx_mine=d.reacted;paintMsgs("keep")}catch(err){toast(err.message)}}
+ if(b){const m=MSG.find(x=>x.id==b.dataset.rp);if(m){rep={id:m.id,text:m.text.slice(0,80)};bar();inp.focus()}}
+ if(o)loadOlder()};
+inp.oninput=()=>{inp.style.height="auto";inp.style.height=inp.scrollHeight+"px";
+ const n=Date.now();if(cur!=null&&inp.value&&n-lastPing>3000){lastPing=n;api("rooms/"+cur+"/typing/",{body:{}}).catch(()=>{})}};
 inp.onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();$("#tc-form").requestSubmit()}};
-$("#tc-form").onsubmit=e=>{e.preventDefault();const x=inp.value.trim();if(!x)return;inp.value="";inp.style.height="auto";send(x)};
-$("#tc-newc").onclick=()=>toast("NEW CHAT · COMING SOON");
-rooms();draw();info();
+$("#tc-form").onsubmit=async e=>{
+ e.preventDefault();const x=inp.value.trim();if(!x||cur==null||sending)return;
+ sending=true;const id=cur,rp=rep;
+ try{
+  const d=await api("rooms/"+id+"/send/",{body:{text:x,reply_to:rp?rp.id:null}});
+  inp.value="";inp.style.height="auto";rep=null;bar();
+  if(id==cur){if(!MSG.some(m=>m.id==d.message.id))MSG.push(d.message);paintMsgs("bottom")}
+  loadRooms();
+ }catch(err){toast(err.message);if(err.status==401)dead=true}
+ finally{sending=false}};
+$("#tc-newc").onclick=async()=>{
+ if(contactMode){contactMode=false;newBtn();rooms();return}
+ try{contacts=(await api("contacts/")).contacts||[];contactMode=true;newBtn();rooms()}catch(e){toast(e.message)}};
+
+/* ---- POLLING (pesan tiap 2.5 dtk, daftar ruang tiap 6 dtk; berhenti kalau tab disembunyiin) ---- */
+const tick=async()=>{if(dead||document.hidden||pollBusy||cur==null)return;pollBusy=true;try{await pullMessages(false)}finally{pollBusy=false}};
+setInterval(tick,2500);
+setInterval(()=>{if(!dead&&!document.hidden)loadRooms()},6000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();loadRooms()}});
+$("#tc-roomList").innerHTML='<li class="empty"><div>Loading...</div></li>';
+loadRooms(true);
 })();
 </script>
 {% endblock %}
