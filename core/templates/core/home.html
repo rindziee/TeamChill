@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+<p class="mt-1 text-sm text-gray-600">Halo, {{ display_name }}</p>
 {# Design TeamChill v18 -- semua CSS di-scope ke .tc-home, JS dibungkus IIFE, id pakai prefix tc-. Navbar/footer tetap dari base.html. #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,7 +10,7 @@
   color-scheme:dark;
   --bg:#050a38;--line:#4a55b4;--line2:#4a53a8;
   --ink:#f1eefc;--mut:#b3bbe6;
-  --cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--pk:#ff8ab8;
+  --cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--pk:#333333;
   --px:'Press Start 2P',monospace;
   --moon:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC+ElEQVR42u1ZO27bQBCd1QWozioDOLLJLmUqt2GTO7h2FbY+gFt2rn0Gu2FuoJzAis0AKplOPMGkkCcajvY3pBwRAQdYjAgI4Jv35s3uSgBTTDHFoCgrxGPkURShLWr0zNMabVH85YiIdYOdoOe66a5qdQLQLsY4SFe2rWq1WydRghiPDZ8S/0wR2S59wLuKqFaI5cP2/ZXQgtcoYSsiJmYa5r990Rf96/c+n5/tnynqzf5zliagVcLEMt8HPC+CwIeKAAB4XrdQXM9NWSEWuTG9FJDMy5dqFfj+o/tsA//xww58liZwc7vGIjcmpIQJMV/kxiAOMxQHHasAAAAsElArwCsucmPqZvg0OD9zgyfmOfgsTXYPTRv0wkEBJBtlevlQBbgHZNSbfRFZmnSK4HhULVRWiF8/dRk8pnEleGojAk9t9PrSwP1d6izC21918z4KRHuAwuOFWejMo50+fO77MoEOgX99acC3L3g94DOez7C2npdKUttwA5MHbEF4pBIz1+jkCtiKcD272sXVNrz3XcHxRHmAj1Df9Ijp9ZCBpXGlgZcXC70HpAKx2cZ4LPMyE/iQB4IK+Ho7JoeYlyEVAABYXl1C9D7AFaB9wGVU3/HABZob2Nf7BB4A+u8D1QpRTokQ0zHMa4vwKRDcB+ScDvU4nTrrzeHiYJ+q9vDs8waalg9XlAdIAdu81rYLZ1we3FybF4VKAT5388/GyJfHZF5saMeVhnWB730fyOZ+JiVY+T0t83x0koEH3Qeet/75/VS1nR6Xmfc6z4+PP63M26ZP7xvZ36Ietmg7o0gDuiKGccl8qPdVd+Liem5sOyaBp7usa2f1GbVv76t/lShyY0gJF/O2M40NvK/nJfiQAiYa/Fu+uV3j8mKhvtS4wMqQ4ENFGA2IvkX0BX+UX+ZsStzfpcbVw7bcl/kYXAYGRFkhQtNap4lvuvDgBzUN82oFXPsELBJYXl1GlbAxbgN/8n9qRvt30rFAj6qI/zJCTE/MTzGy+ANIWoMwGNqdlwAAAABJRU5ErkJggg==");
   --spark:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMUlEQVR42mNgQAPzt336jy7GxEAEIEoRIzLn////cKsYGRnhcizY3IDuNqJMYqCv7wDtGRUnZb33SgAAAABJRU5ErkJggg==");

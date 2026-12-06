@@ -20,5 +20,16 @@ def landing(request):
 @login_required
 def home(request):
     # TODO(core): tim saya, notif terbaru, lomba deadline dekat
+    # Sumber data user SAMA dengan halaman Profile (accounts.views.profile_detail)
+    profile = getattr(request.user, "profile", None)  # None kalau belum isi profil
+    display_name = (
+        profile.nama_lengkap
+        if profile
+        else (request.user.get_full_name() or request.user.username)
+    )
     competitions = Competition.objects.approved()
-    return render(request, "core/home.html", {"competitions": competitions})
+    return render(
+        request,
+        "core/home.html",
+        {"competitions": competitions, "profile": profile, "display_name": display_name},
+    )
