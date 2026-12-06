@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TeamChill – Profile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>*{box-sizing:border-box}
+:root{--ink:#04051c;--cy:#6fe0ff;--go:#ffd27a;--pk:#ff8ab8;--pu:#b08aff;--gr:#7dffb0;--or:#ff9a5a;--hair:#3a2410;--shirt:#6a8cff;color-scheme:dark}
+body{margin:0;min-height:100vh;font:24px/1.1 'VT323',monospace;color:#f0ecff;background:linear-gradient(#03041a,#080e42 28%,#1a1a8a 60%,#3a2a9e 84%,#2a1c78);background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.px{font-family:'Press Start 2P',monospace}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;box-shadow:90px 60px #fff,330px 140px #9ff4ff,610px 40px #fff,900px 210px #ffd27a,1120px 80px #fff,1260px 300px #b08aff,190px 320px #fff,470px 420px #9ff4ff,760px 520px #fff,1040px 460px #ff8ab8,60px 560px #fff,1340px 120px #fff;animation:tw 1.8s steps(2) infinite}
+@keyframes tw{to{opacity:.35}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 0}
+.lg{display:flex;align-items:center;gap:12px;font-size:16px;color:#fff6c0;text-decoration:none}
+.lg i{width:22px;height:22px;background:linear-gradient(#fff6c0,#ff8ab8 50%,#8a3fd0);clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
+.nav ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.nav a{text-decoration:none}.nav li:nth-child(1) a{color:var(--go)}.nav li:nth-child(2) a{color:var(--cy)}.nav li:nth-child(3) a{color:#ff8ab8}.nav li:nth-child(4) a{color:var(--gr)}.nav li:nth-child(5) a{color:var(--or)}.nav li:nth-child(6) a{color:var(--pu)}
+.nav a.on{border-bottom:3px solid currentColor}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+.b{display:inline-block;margin:0 8px 12px 0;padding:14px 22px;font:12px 'Press Start 2P',monospace;text-decoration:none;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#fff2b0,#ffb03a);box-shadow:0 6px 0 #b8600a,0 0 0 4px var(--ink);transition:transform .1s steps(2)}
+.b:hover{transform:translateY(-3px)}
+.b.r{background:linear-gradient(#ff9ad0,#d8349a);color:#fff;box-shadow:0 6px 0 #7a1060,0 0 0 4px var(--ink)}
+.b.v{background:linear-gradient(#a88aff,#5a3fd0);color:#fff;box-shadow:0 6px 0 #2a1590,0 0 0 4px var(--ink)}
+.card{--c:var(--cy);position:relative;margin:4px 4px 28px;padding:22px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),linear-gradient(color-mix(in srgb,var(--c) 24%,#1a1470),color-mix(in srgb,var(--c) 9%,#080a3c));box-shadow:0 -4px var(--c),0 4px var(--c),-4px 0 var(--c),4px 0 var(--c),inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,#1a1a75),12px 12px 0 rgba(4,5,28,.85)}
+.card h2{margin:0 0 14px;font:12px/1.6 'Press Start 2P',monospace;color:var(--c)}
+.card p{margin:0 0 10px;font-size:26px;color:color-mix(in srgb,var(--c) 25%,#fff)}
+.tag{display:inline-block;margin:0 8px 8px 0;padding:0 8px;border:3px solid var(--c,var(--cy));font-size:22px;color:var(--c,var(--cy));background:0;font-family:inherit}
+.hp{height:12px;background:#06082e;box-shadow:0 0 0 3px var(--c);margin:6px 3px 14px}.hp i{display:block;height:100%;background:linear-gradient(color-mix(in srgb,var(--c) 40%,#fff),var(--c))}
+.av{display:block;width:100%;height:100%;image-rendering:pixelated}
+.avf{width:150px;height:150px;flex:none;background:linear-gradient(#6a6af0,#1a1a75);box-shadow:0 0 0 4px var(--go),0 0 0 8px var(--ink)}
+.sl{display:flex;gap:12px;align-items:center;margin:4px 0 14px}.sl i{width:22px;height:22px;background:linear-gradient(#bff3ff,#4aa8ff);box-shadow:0 0 0 3px #0a0e50,0 0 0 5px var(--c)}.sl i.e{background:0;opacity:.6}.sl b{color:var(--c)}
+.ft{margin-top:40px;padding:24px 0;border-top:4px solid #3a2a9e;color:#ffe9a0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(prefers-reduced-motion:reduce){.stars i,.b{animation:none;transition:none}}
+@media(max-width:860px){.wrap{padding:0 16px 60px}.card{padding:18px}}
+
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap;--c:var(--pu)}
+.hero h1{margin:0 0 10px;font:clamp(18px,3vw,26px)/1.4 'Press Start 2P',monospace;color:#fff6c0;text-shadow:3px 3px 0 #3f27b0}
+.hero .who{flex:1;min-width:240px}.hero .h{font-size:28px;color:var(--cy)}
+.g{display:grid;grid-template-columns:5fr 7fr;gap:30px;align-items:start}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats div{padding:10px;border:3px solid color-mix(in srgb,var(--c) 55%,#1a1a75);text-align:center}
+.stats b{display:block;font:18px 'Press Start 2P',monospace;color:var(--c);margin-bottom:8px}
+.ln{display:block;margin:0 0 8px;color:var(--c);font-size:26px;text-decoration:none}.ln:hover{text-decoration:underline}
+.h4{margin:0 0 14px;padding-bottom:12px;border-bottom:3px dashed color-mix(in srgb,var(--c) 40%,transparent)}.h4:last-child{border:0;margin:0;padding:0}
+.h4 b{font:11px/1.6 'Press Start 2P',monospace;color:#fff}.h4 span{display:block;color:var(--c);font-size:22px}
+@media(max-width:860px){.g{grid-template-columns:1fr}.avf{width:120px;height:120px}}
+</style></head><body><div class="stars" aria-hidden="true"><i></i></div>
+<div class="wrap">
+<nav class="nav"><a class="lg px" href="#"><i></i>TEAMCHILL</a>
+<ul><li><a href="#">Home</a></li><li><a href="#">Discover</a></li><li><a href="#">Team</a></li><li><a href="#">Chat</a></li><li><a href="#">Notifications</a></li><li><a class="on" href="#">Profile</a></li></ul></nav>
+
+<section class="card hero" aria-label="Profile summary">
+<div class="avf"><svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="No profile photo yet"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg></div>
+<div class="who"><h1>RAKA PRATAMA</h1><div class="h">@rakap · Information Systems, class of 2027</div>
+<div style="margin:12px 0 4px"><span class="tag" style="--c:var(--gr)">Looking for a team</span><span class="tag" style="--c:var(--go)">6 h / week</span></div>
+<div style="max-width:380px"><div style="font-size:22px;color:var(--pu)">Profile complete 80%</div><div class="hp" style="--c:var(--pu)"><i style="width:80%"></i></div></div>
+<a class="b" href="https://claude.ai/artifact/6zMUUArJRcNbRCrs7bn81M" target="_blank" rel="noopener">EDIT PROFILE</a><a class="b v" href="#">SHARE</a></div>
+</section>
+
+<div class="g"><div>
+<section class="card" style="--c:var(--go)"><h2>STATS</h2><div class="stats"><div><b>6</b>Contests</div><div><b>3</b>Teams</div><div><b>12</b>Matches</div><div><b>2</b>Podiums</div></div></section>
+<section class="card" style="--c:var(--gr)"><h2>CURRENT TEAM</h2><p style="color:#fff">Team Nightowl</p><div class="sl"><i></i><i></i><i></i><i class="e"></i><b>3/4</b></div><p>Needs 1 more member: a data person.</p><a class="b sm" href="#" style="font-size:10px;padding:10px 14px">VIEW TEAM</a></section>
+<section class="card" style="--c:var(--or)"><h2>FIND ME ON</h2><a class="ln" href="#">github.com/rakap</a><a class="ln" href="#">linkedin.com/in/rakap</a><a class="ln" href="#">rakap.design</a></section>
+</div><div>
+<section class="card" style="--c:var(--cy)"><h2>ABOUT</h2><p>Frontend dev who sketches in Figma at midnight. I want a data person and someone who can pitch, so we can take on a hackathon together. Chillll.</p></section>
+<section class="card" style="--c:var(--pk)"><h2>SKILLS</h2><span class="tag">React</span><span class="tag">Figma</span><span class="tag">UI design</span><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Pitching</span></section>
+<section class="card" style="--c:var(--pu)"><h2>LOOKING FOR</h2><span class="tag">Hackathon</span><span class="tag">UI/UX</span><span class="tag">Data Science</span></section>
+<section class="card" style="--c:var(--go)"><h2>COMPETITION LOG</h2>
+<div class="h4"><b>HACKATHON CONTEST</b><span>2nd place · Team Nightowl</span></div>
+<div class="h4"><b>UI/UX CONTEST</b><span>Finalist · Team Pixelpals</span></div>
+<div class="h4"><b>BUSINESS CASE</b><span>Participant · Solo</span></div></section>
+</div></div>
+<div class="ft px" style="font-size:10px"><span>TEAMCHILL</span><span>Chillll.</span></div>
+</div></body></html>

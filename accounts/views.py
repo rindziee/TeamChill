@@ -22,7 +22,7 @@ def profile_edit(request):
         obj.user = request.user
         obj.save()
         form.save_m2m()
-        return redirect("core:home")
+        return redirect("accounts:profile") 
     return render(request, "accounts/profile_form.html", {"form": form})
 
 # ini buat ngambil sso
