@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -5,29 +6,21 @@
 <title>TeamChill – Notifications</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/navbar.css' %}">
 <style>
-:root{color-scheme:dark;--bg:#04051c;--ink:#f0ecff;--cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--or:#ff9a5a;--bl:#8fb4ff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#04051c;--ink:#f0ecff;--cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--or:#ff9a5a;--bl:#8fb4ff;--nav-h:90px}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
-body{margin:0;font-family:'VT323',monospace;font-size:24px;color:var(--ink);min-height:100vh;background:linear-gradient(#04051c 0,#0b1042 14%,#1a1a8a 40%,#3a2ab0 70%,#2a1c78 100%) fixed}
+body{margin:0;font-family:'VT323',monospace;font-size:24px;color:var(--ink);min-height:100vh;background:#03041a linear-gradient(#04051c 0,#0b1042 14%,#1a1a8a 40%,#3a2ab0 70%,#2a1c78 100%) fixed;padding:calc(var(--nav-h) + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow-x:clip}
+body .nav{position:absolute;top:0;left:0;width:100%;margin-left:0;z-index:60;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
 .stars i{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;box-shadow:90px 60px #fff,330px 140px #9ff4ff,610px 40px #fff,900px 210px #ffd27a,1120px 80px #fff,1260px 300px #b08aff,190px 320px #fff,470px 420px #9ff4ff,760px 520px #fff,1040px 460px #ff8ab8,60px 560px #fff,1340px 120px #fff;animation:tw 1.6s steps(2) infinite}
 @keyframes tw{0%{opacity:1}100%{opacity:.3}}
 @keyframes fl{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
 @keyframes pin{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
 .crt{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(4,5,28,.45))}
-.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 24px 40px}
-.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 0}
-.lg{display:flex;align-items:center;gap:12px;font:16px 'Press Start 2P',monospace;color:#fff6c0;text-decoration:none}
-.lg i{width:22px;height:22px;background:linear-gradient(#fff,#6fe0ff 50%,#5a3fd0);box-shadow:inset 0 0 0 4px #e9d5ff}
-.nav ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
-.nav a{text-decoration:none}
-.nav li:nth-child(1) a{color:var(--go)}.nav li:nth-child(2) a{color:var(--cy)}.nav li:nth-child(3) a{color:var(--bl)}
-.nav li:nth-child(4) a{color:var(--gr)}.nav li:nth-child(5) a{color:var(--or)}.nav li:nth-child(6) a{color:var(--vi)}
-.nav a.on{border-bottom:3px solid currentColor}
-.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 5px;background:#ff5a7a;color:#fff;font:10px/20px 'Press Start 2P',monospace;text-align:center;vertical-align:middle;box-shadow:0 0 0 2px #04051c}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:20px 24px 80px}
 .b{display:inline-block;padding:12px 16px;font:12px 'Press Start 2P',monospace;border:0;cursor:pointer;color:#04051c;text-decoration:none;transition:transform .1s steps(2);
 background:linear-gradient(color-mix(in srgb,var(--c,#ffb03a) 45%,#fff),var(--c,#ffb03a));box-shadow:0 6px 0 color-mix(in srgb,var(--c,#ffb03a) 45%,#000),0 0 0 4px #04051c}
 .b:hover{transform:translateY(-3px)}.b:active{transform:translateY(3px)}
@@ -66,18 +59,17 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
 .set[aria-pressed=true] .sw::after{transform:translateX(26px);background:var(--gr)}
 .note{margin:12px 0 0;font-size:20px;color:#9fb4ff}
 .sum div{display:flex;justify-content:space-between;padding:6px 0;font-size:25px}.sum b{font:12px 'Press Start 2P',monospace;color:var(--c)}
-.ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-top:56px;padding:26px 0;border-top:4px solid #3a2a9e}
-.ft ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}.ft a{color:var(--ink);text-decoration:none}
+.ft{margin-top:40px;padding:24px 0;border-top:4px solid #3a2a9e;color:#ffe9a0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:12px 16px;font:11px 'Press Start 2P',monospace;background:var(--gr);color:#04051c;box-shadow:0 0 0 4px #04051c;animation:toast 2.4s forwards}
 @keyframes toast{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.stars i,.n,.dot,.empty .fc{animation:none}}
-@media(max-width:860px){.cols{grid-template-columns:1fr}.n{grid-template-columns:auto 1fr}.meta{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}}
+@media(max-width:860px){:root{--nav-h:120px}.wrap{padding:16px 16px 60px}.cols{grid-template-columns:1fr}.n{grid-template-columns:auto 1fr}.meta{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}}
 </style>
 </head>
 <body>
+{% include "partials/navbar.html" %}
 <div class="stars" aria-hidden="true"><i></i></div><div class="crt"></div>
 <div class="wrap">
-  {% include "partials/navbar.html" %}
   <div class="head">
     <div><h1>NOTIFICATIONS</h1><div class="sub">Be the first to know when there’s a match.</div></div>
     <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
