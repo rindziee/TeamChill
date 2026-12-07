@@ -1,23 +1,24 @@
-from django.conf import settings
 from django.shortcuts import redirect
+
+from .models import Profile
+
+ALLOWED = {"accounts:profile_edit", "accounts:login", "accounts:logout"}
 
 
 class ProfileRequiredMiddleware:
-    """Kalau settings.REQUIRE_PROFILE = True: user login tanpa profil dipaksa ke form profil."""
-
-    EXEMPT_PREFIXES = ("/accounts/", "/admin/", "/static/", "/media/")
-
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        user = request.user
-        if (
-            settings.REQUIRE_PROFILE
-            and user.is_authenticated
-            and not hasattr(user, "profile")
-            and request.path != "/"
-            and not request.path.startswith(self.EXEMPT_PREFIXES)
-        ):
-            return redirect("accounts:profile_edit")
         return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        user = request.user
+        if not user.is_authenticated or user.is_superuser:
+            return None
+        match = request.resolver_match
+        if match.app_name == "admin" or match.view_name in ALLOWED:
+            return None
+        if not Profile.objects.filter(user=user).exists():
+            return redirect("accounts:profile_edit")
+        return None

@@ -32,10 +32,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "accounts.dev_login.DevAutoLoginMiddleware",  # DEV ONLY, hapus sebelum deploy
+    "accounts.middleware.ProfileRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "accounts.middleware.ProfileRequiredMiddleware",  # paksa isi profil dulu
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -52,6 +51,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "competitions.context_processors.active_competition",
                 "notifications.context_processors.unread",
+                "accounts.context_processors.profile_status",
             ],
         },
     },
@@ -76,12 +76,6 @@ AUTHENTICATION_BACKENDS = [
 
 SSO_SERVER_URL = "https://sso.ui.ac.id/cas2/"
 
-# Wajib isi profil sebelum akses fitur lain? Dimatiin dulu selama dev.
-REQUIRE_PROFILE = False
-
-# DEV ONLY: auto-login sebagai user "dev" biar bisa buka halaman mana pun tanpa login (hanya jalan kalau DEBUG=True)
-DEV_AUTO_LOGIN = False
-
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:landing"  # landing yang nentuin: profil kosong -> isi profil, else -> home
 LOGOUT_REDIRECT_URL = "core:landing"
@@ -94,7 +88,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
