@@ -46,7 +46,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 .lf .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lf .err{color:var(--pk);font-size:22px;margin:-8px 0 8px}
 .lf summary{cursor:pointer;color:var(--c);font:11px/1.6 'Press Start 2P',monospace;margin-bottom:14px}
+.logout{display:inline;margin:0}
 @media(max-width:860px){.g{grid-template-columns:1fr}.avf{width:120px;height:120px}}
+.g>*{min-width:0}
+.card p{overflow-wrap:anywhere}
 </style></head><body>
 {% include "partials/navbar.html" %}
 <div class="stars" aria-hidden="true"><i></i></div>
@@ -57,8 +60,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 <div class="who"><h1>{{ profile.nama_lengkap|upper }}</h1>
 <div class="h">{% if profile.handle %}@{{ profile.handle }} · {% endif %}{{ profile.jurusan }}, class of {{ profile.angkatan }}</div>
 <div style="margin:12px 0 4px"><span class="tag" style="--c:var(--gr)">{{ profile.get_status_display }}</span><span class="tag" style="--c:var(--go)">{{ profile.get_jam_per_minggu_display }} / week</span></div>
-<div style="max-width:380px"><div style="font-size:22px;color:var(--pu)">Profile complete {{ pct }}%</div><div class="hp" style="--c:var(--pu)"><i data-w="{{ pct }}"></i></div></div>
-<a class="b" href="{% url 'accounts:profile_edit' %}">EDIT PROFILE</a></div>
+<div style="max-width:380px"><div style="font-size:22px;color:var(--pu)">Profile complete {{ pct }}%</div><div class="hp" style="--c:var(--pu)"><i style="width:{{ pct }}%"></i></div></div>
+<a class="b" href="{% url 'accounts:profile_edit' %}">EDIT PROFILE</a>
+<form class="logout" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="b r" type="submit">LOGOUT</button></form></div>
 </section>
 
 <div class="g"><div>
@@ -89,5 +93,4 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 </div></div>
 </div>
 {% include "partials/footer.html" %}
-<script>document.querySelectorAll('[data-w]').forEach(function(e){e.style.width=e.dataset.w+'%'})</script>
 </body></html>
