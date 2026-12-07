@@ -5,18 +5,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.core.paginator import Paginator
+from django.utils.http import url_has_allowed_host_and_scheme
 
-# tipe notifikasi (models.Notification.Type) -> kategori tab
-CATEGORY = {
-    "like": "match",
-    "match": "match",
-    "join_request": "team",
-    "join_accepted": "team",
-    "join_rejected": "team",
-    "message": "chat",
-    "deadline": "sys",
-    "other": "sys",
-}
+from .prefs import CATEGORY, get_muted, set_muted, types_in
 # kategori -> (warna, ikon)
 STYLE = {
     "match": ("#ffd27a", "♥"),
@@ -59,39 +51,48 @@ def notification_list(request):
     tab = request.GET.get("tab", "all")
     if tab not in TAB_KEYS:
         tab = "all"
-    muted = set(request.session.get("notif_muted", []))
+    muted = get_muted(request.user)
 
     now = timezone.now()
     today_start = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
 
-    everything = list(request.user.notifications.all()[:50])
-    for n in everything:
+    qs = request.user.notifications.order_by("-created_at")
+    if muted:
+        qs = qs.exclude(type__in=types_in(muted))
+    unread_qs = qs.filter(is_read=False)
+    tab_qs = qs if tab == "all" else qs.filter(type__in=types_in({tab}))
+
+    page = Paginator(tab_qs, 20).get_page(request.GET.get("page"))
+    items = list(page.object_list)
+    for n in items:
         n.category = CATEGORY.get(n.type, "sys")
         n.color, n.icon = STYLE[n.category]
         n.ago = _short(now - n.created_at)
         n.group = "TODAY" if n.created_at >= today_start else "EARLIER"
 
-    active = [n for n in everything if n.category not in muted]  # yang tidak di-mute
-    items = [n for n in active if tab == "all" or n.category == tab]
-    unread = [n for n in active if not n.is_read]
-
     return render(request, "notifications/list.html", {
         "items": items,
+        "page_obj": page,
         "tab": tab,
         "tabs": [{"key": k, "label": label, "active": k == tab} for k, label in TABS],
         "alert_settings": [{"key": k, "label": label, "on": k not in muted} for k, label in SETTINGS],
-        "unread": len(unread),
-        "pending": sum(1 for n in unread if n.type == "join_request"),
-        "total": len(everything),
+        "unread": unread_qs.count(),
+        "pending": unread_qs.filter(type="join_request").count(),
+        "total": request.user.notifications.count(),
     })
-
 
 @login_required
 def open_notification(request, pk):
     notif = get_object_or_404(request.user.notifications, pk=pk)
     notif.is_read = True
     notif.save(update_fields=["is_read"])
-    return redirect(notif.url or "notifications:list")
+
+    target = notif.url
+    if not target or not url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        target = reverse("notifications:list")
+    return redirect(target)
 
 
 @login_required
@@ -114,15 +115,15 @@ def delete_notification(request, pk):
 @login_required
 @require_POST
 def toggle_setting(request, key):
-    """Mute / unmute satu kategori notifikasi (disimpan di session selama user login)."""
+    """Mute / unmute satu kategori notifikasi (disimpan per user di database)."""
     if key not in STYLE:
         raise Http404
-    muted = set(request.session.get("notif_muted", []))
+    muted = get_muted(request.user)
     if key in muted:
         muted.discard(key)
         messages.success(request, "ALERTS ON")
     else:
         muted.add(key)
         messages.success(request, "ALERTS MUTED")
-    request.session["notif_muted"] = sorted(muted)
+    set_muted(request.user, muted)
     return redirect(_list_url(request))

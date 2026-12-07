@@ -27,3 +27,10 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.recipient} - {self.type}"
+    
+class NotificationPreference(models.Model):
+    """Kategori notifikasi yang di-mute user (match / team / chat / sys)."""
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notification_pref"
+    )
+    muted = models.JSONField(default=list, blank=True)

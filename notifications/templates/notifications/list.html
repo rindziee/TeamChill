@@ -57,6 +57,7 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
 .sw{width:50px;height:24px;flex:none;background:#1a1a60;box-shadow:0 0 0 3px var(--c)}
 .sw::after{content:"";display:block;width:20px;height:20px;margin:2px;background:#6b6bb0;transition:transform .15s steps(3)}
 .set[aria-pressed=true] .sw::after{transform:translateX(26px);background:var(--gr)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;font-size:24px}
 .note{margin:12px 0 0;font-size:20px;color:#9fb4ff}
 .sum div{display:flex;justify-content:space-between;padding:6px 0;font-size:25px}.sum b{font:12px 'Press Start 2P',monospace;color:var(--c)}
 .ft{margin-top:40px;padding:24px 0;border-top:4px solid #3a2a9e;color:#ffe9a0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -90,7 +91,7 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
         <div class="n {% if not n.is_read %}un{% endif %}" style="--c:{{ n.color }}">
           <div class="ic" aria-hidden="true">{{ n.icon }}</div>
           <div>
-            <b>{{ n.get_type_display|upper }}</b>
+            <b>{{ n.title }}</b>
             <p>{{ n.message }}</p>
             {% if n.url or not n.is_read %}
             <div class="acts">
@@ -113,6 +114,13 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
           <p style="font-size:26px;color:var(--cy);margin:8px 0 0">Nothing here. Chillll.</p>
         </div>
         {% endfor %}
+        {% if page_obj.has_other_pages %}
+        <div class="pager">
+          {% if page_obj.has_previous %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}">PREV</a>{% else %}<span></span>{% endif %}
+          <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.next_page_number }}">NEXT</a>{% else %}<span></span>{% endif %}
+        </div>
+        {% endif %}
       </div>
     </section>
     <aside style="display:flex;flex-direction:column;gap:26px">
@@ -127,7 +135,7 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
           <button class="set" type="submit" aria-pressed="{{ st.on|yesno:'true,false' }}"><span>{{ st.label }}</span><span class="sw"></span></button>
         </form>
         {% endfor %}
-        <p class="note">Hides these types while you stay logged in.</p>
+        <p class="note">Hides these types for your account.</p>
       </div>
     </aside>
   </div>

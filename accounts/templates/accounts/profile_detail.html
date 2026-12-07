@@ -2,31 +2,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TeamChill – Profile</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-<style>*{box-sizing:border-box}
-:root{--ink:#04051c;--cy:#6fe0ff;--go:#ffd27a;--pk:#ff8ab8;--pu:#b08aff;--gr:#7dffb0;--or:#ff9a5a;--hair:#3a2410;--shirt:#6a8cff;--nav-h:90px;color-scheme:dark}
-body{margin:0;min-height:100vh;font:24px/1.1 'VT323',monospace;color:#f0ecff;background:#03041a linear-gradient(#03041a,#080e42 28%,#1a1a8a 60%,#3a2a9e 84%,#2a1c78);background-attachment:fixed;padding:calc(var(--nav-h) + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow-x:clip}
-body .nav{position:absolute;top:0;left:0;width:100%;margin-left:0;z-index:60;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-.px{font-family:'Press Start 2P',monospace}
-.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
-.stars i{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;box-shadow:90px 60px #fff,330px 140px #9ff4ff,610px 40px #fff,900px 210px #ffd27a,1120px 80px #fff,1260px 300px #b08aff,190px 320px #fff,470px 420px #9ff4ff,760px 520px #fff,1040px 460px #ff8ab8,60px 560px #fff,1340px 120px #fff;animation:tw 1.8s steps(2) infinite}
-@keyframes tw{to{opacity:.35}}
-.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 24px 80px}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<style>body{margin:0;min-height:100vh;font:24px/1.1 'VT323',monospace;color:#f0ecff;background:#03041a linear-gradient(#03041a,#080e42 28%,#1a1a8a 60%,#3a2a9e 84%,#2a1c78);background-attachment:fixed;padding:calc(var(--nav-h) + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow-x:clip}
 a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-.b{display:inline-block;margin:0 8px 12px 0;padding:14px 22px;font:12px 'Press Start 2P',monospace;text-decoration:none;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#fff2b0,#ffb03a);box-shadow:0 6px 0 #b8600a,0 0 0 4px var(--ink);transition:transform .1s steps(2)}
-.b:hover{transform:translateY(-3px)}
-.b.r{background:linear-gradient(#ff9ad0,#d8349a);color:#fff;box-shadow:0 6px 0 #7a1060,0 0 0 4px var(--ink)}
 .b.v{background:linear-gradient(#a88aff,#5a3fd0);color:#fff;box-shadow:0 6px 0 #2a1590,0 0 0 4px var(--ink)}
-.card{--c:var(--cy);position:relative;margin:4px 4px 28px;padding:22px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),linear-gradient(color-mix(in srgb,var(--c) 24%,#1a1470),color-mix(in srgb,var(--c) 9%,#080a3c));box-shadow:0 -4px var(--c),0 4px var(--c),-4px 0 var(--c),4px 0 var(--c),inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,#1a1a75),12px 12px 0 rgba(4,5,28,.85)}
-.card h2{margin:0 0 14px;font:12px/1.6 'Press Start 2P',monospace;color:var(--c)}
-.card p{margin:0 0 10px;font-size:26px;color:color-mix(in srgb,var(--c) 25%,#fff)}
-.tag{display:inline-block;margin:0 8px 8px 0;padding:0 8px;border:3px solid var(--c,var(--cy));font-size:22px;color:var(--c,var(--cy));background:0;font-family:inherit}
 .hp{height:12px;background:#06082e;box-shadow:0 0 0 3px var(--c);margin:6px 3px 14px}.hp i{display:block;height:100%;background:linear-gradient(color-mix(in srgb,var(--c) 40%,#fff),var(--c))}
-.av{display:block;width:100%;height:100%;image-rendering:pixelated}
 .avf img.av{image-rendering:auto;object-fit:cover}
-.avf{width:150px;height:150px;flex:none;background:linear-gradient(#6a6af0,#1a1a75);box-shadow:0 0 0 4px var(--go),0 0 0 8px var(--ink)}
-.ft{margin-top:40px;padding:24px 0;border-top:4px solid #3a2a9e;color:#ffe9a0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(prefers-reduced-motion:reduce){.stars i,.b{animation:none;transition:none}}
-@media(max-width:860px){:root{--nav-h:120px}.wrap{padding:16px 16px 60px}.card{padding:18px}}
 
 .hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap;--c:var(--pu)}
 .hero h1{margin:0 0 10px;font:clamp(18px,3vw,26px)/1.4 'Press Start 2P',monospace;color:#fff6c0;text-shadow:3px 3px 0 #3f27b0}
@@ -48,8 +29,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 .lf summary{cursor:pointer;color:var(--c);font:11px/1.6 'Press Start 2P',monospace;margin-bottom:14px}
 .logout{display:inline;margin:0}
 @media(max-width:860px){.g{grid-template-columns:1fr}.avf{width:120px;height:120px}}
-.g>*{min-width:0}
-.card p{overflow-wrap:anywhere}
 </style></head><body>
 {% include "partials/navbar.html" %}
 <div class="stars" aria-hidden="true"><i></i></div>
@@ -67,29 +46,29 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 
 <div class="g"><div>
 <section class="card" style="--c:var(--go)"><h2>STATS</h2><div class="stats s3"><div><b>{{ contests_count }}</b>Contests</div><div><b>{{ podiums_count }}</b>Podiums</div><div><b>{{ teams_count }}</b>Teams</div></div></section>
-<section class="card" style="--c:var(--gr)"><h2>CURRENT TEAM</h2><p>Belum tergabung di tim.</p></section>
+<section class="card" style="--c:var(--gr)"><h2>CURRENT TEAM</h2><p>You haven't joined a team yet.</p></section>
 <section class="card" style="--c:var(--or)"><h2>FIND ME ON</h2>
 {% if profile.github %}<a class="ln" href="{{ profile.github }}" target="_blank" rel="noopener">{{ profile.github }}</a>{% endif %}
 {% if profile.linkedin %}<a class="ln" href="{{ profile.linkedin }}" target="_blank" rel="noopener">{{ profile.linkedin }}</a>{% endif %}
 {% if profile.portfolio %}<a class="ln" href="{{ profile.portfolio }}" target="_blank" rel="noopener">{{ profile.portfolio }}</a>{% endif %}
-{% if not profile.github and not profile.linkedin and not profile.portfolio %}<p>Belum ada link.</p>{% endif %}</section>
+{% if not profile.github and not profile.linkedin and not profile.portfolio %}<p>No links yet.</p>{% endif %}</section>
 </div><div>
-<section class="card" style="--c:var(--cy)"><h2>ABOUT</h2><p>{{ profile.bio|default:"Belum ada bio." }}</p></section>
-<section class="card" style="--c:var(--pk)"><h2>SKILLS</h2>{% for s in profile.skills.all %}<span class="tag">{{ s }}</span>{% empty %}<p>Belum ada skill.</p>{% endfor %}</section>
+<section class="card" style="--c:var(--cy)"><h2>ABOUT</h2><p>{{ profile.bio|default:"No bio yet." }}</p></section>
+<section class="card" style="--c:var(--pk)"><h2>SKILLS</h2>{% for s in profile.skills.all %}<span class="tag">{{ s }}</span>{% empty %}<p>No skills yet.</p>{% endfor %}</section>
 <section class="card" style="--c:var(--pu)"><h2>LOOKING FOR</h2>{% for x in profile.looking_for %}<span class="tag">{{ x }}</span>{% empty %}<p>-</p>{% endfor %}</section>
 <section class="card" style="--c:var(--go)"><h2>COMPETITION LOG</h2>
 {% for a in achievements %}
-<div class="h4"><div><b>{{ a.nama_lomba|upper }}</b><span>{{ a.get_peringkat_display }} · {{ a.tahun }} · {{ a.tim|default:"Solo" }}</span>{% if a.bukti_link %}<a href="{{ a.bukti_link }}" target="_blank" rel="noopener">Bukti</a>{% endif %}</div>
-<form method="post" action="{% url 'accounts:achievement_delete' a.pk %}">{% csrf_token %}<button class="xb" type="submit" aria-label="Hapus {{ a.nama_lomba }}">X</button></form></div>
-{% empty %}<p>Belum ada riwayat lomba. Tambahin yang pernah kamu ikuti.</p>{% endfor %}
-<details class="lf" {% if achievement_form.errors %}open{% endif %} style="margin-top:14px"><summary>+ TAMBAH LOMBA</summary>
+<div class="h4"><div><b>{{ a.nama_lomba|upper }}</b><span>{{ a.get_peringkat_display }} · {{ a.tahun }} · {{ a.tim|default:"Solo" }}</span>{% if a.bukti_link %}<a href="{{ a.bukti_link }}" target="_blank" rel="noopener">Proof</a>{% endif %}</div>
+<form method="post" action="{% url 'accounts:achievement_delete' a.pk %}">{% csrf_token %}<button class="xb" type="submit" aria-label="Delete {{ a.nama_lomba }}">X</button></form></div>
+{% empty %}<p>No contest history yet. Add the contests you have joined.</p>{% endfor %}
+<details class="lf" {% if achievement_form.errors %}open{% endif %} style="margin-top:14px"><summary>+ ADD CONTEST</summary>
 <form method="post" action="{% url 'accounts:achievement_add' %}" novalidate>{% csrf_token %}
 <label for="{{ achievement_form.nama_lomba.id_for_label }}">{{ achievement_form.nama_lomba.label }}</label>{{ achievement_form.nama_lomba }}<div class="err">{{ achievement_form.nama_lomba.errors|join:" " }}</div>
 <div class="row"><div><label for="{{ achievement_form.peringkat.id_for_label }}">{{ achievement_form.peringkat.label }}</label>{{ achievement_form.peringkat }}</div>
 <div><label for="{{ achievement_form.tahun.id_for_label }}">{{ achievement_form.tahun.label }}</label>{{ achievement_form.tahun }}<div class="err">{{ achievement_form.tahun.errors|join:" " }}</div></div></div>
 <label for="{{ achievement_form.tim.id_for_label }}">{{ achievement_form.tim.label }}</label>{{ achievement_form.tim }}
 <label for="{{ achievement_form.bukti_link.id_for_label }}">{{ achievement_form.bukti_link.label }}</label>{{ achievement_form.bukti_link }}<div class="err">{{ achievement_form.bukti_link.errors|join:" " }}</div>
-<button class="b" type="submit">SIMPAN</button></form></details></section>
+<button class="b" type="submit">SAVE</button></form></details></section>
 </div></div>
 </div>
 {% include "partials/footer.html" %}

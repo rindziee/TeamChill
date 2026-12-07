@@ -2,29 +2,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TeamChill – {% if is_new %}Create{% else %}Edit{% endif %} Profile</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-<style>*{box-sizing:border-box}
-:root{--ink:#04051c;--cy:#6fe0ff;--go:#ffd27a;--pk:#ff8ab8;--pu:#b08aff;--gr:#7dffb0;--or:#ff9a5a;--hair:#3a2410;--shirt:#6a8cff;--nav-h:90px;color-scheme:dark}
-body{margin:0;min-height:100vh;font:24px/1.1 'VT323',monospace;color:#f0ecff;background:linear-gradient(#03041a,#080e42 28%,#1a1a8a 60%,#3a2a9e 84%,#2a1c78);background-attachment:fixed;padding:calc(var(--nav-h) + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow-x:clip}
-body .nav{position:absolute;top:0;left:0;width:100%;margin-left:0;z-index:60;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-.px{font-family:'Press Start 2P',monospace}
-.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
-.stars i{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;box-shadow:90px 60px #fff,330px 140px #9ff4ff,610px 40px #fff,900px 210px #ffd27a,1120px 80px #fff,1260px 300px #b08aff,190px 320px #fff,470px 420px #9ff4ff,760px 520px #fff,1040px 460px #ff8ab8,60px 560px #fff,1340px 120px #fff;animation:tw 1.8s steps(2) infinite}
-@keyframes tw{to{opacity:.35}}
-.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 24px 80px}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<style>body{margin:0;min-height:100vh;font:24px/1.1 'VT323',monospace;color:#f0ecff;background:linear-gradient(#03041a,#080e42 28%,#1a1a8a 60%,#3a2a9e 84%,#2a1c78);background-attachment:fixed;padding:calc(var(--nav-h) + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow-x:clip}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-.b{display:inline-block;margin:0 8px 12px 0;padding:14px 22px;font:12px 'Press Start 2P',monospace;text-decoration:none;border:0;cursor:pointer;color:var(--ink);background:linear-gradient(#fff2b0,#ffb03a);box-shadow:0 6px 0 #b8600a,0 0 0 4px var(--ink);transition:transform .1s steps(2)}
-.b:hover{transform:translateY(-3px)}
-.b.r{background:linear-gradient(#ff9ad0,#d8349a);color:#fff;box-shadow:0 6px 0 #7a1060,0 0 0 4px var(--ink)}
-.card{--c:var(--cy);position:relative;margin:4px 4px 28px;padding:22px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),linear-gradient(color-mix(in srgb,var(--c) 24%,#1a1470),color-mix(in srgb,var(--c) 9%,#080a3c));box-shadow:0 -4px var(--c),0 4px var(--c),-4px 0 var(--c),4px 0 var(--c),inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,#1a1a75),12px 12px 0 rgba(4,5,28,.85)}
-.card h2{margin:0 0 14px;font:12px/1.6 'Press Start 2P',monospace;color:var(--c)}
-.card p{margin:0 0 10px;font-size:26px;color:color-mix(in srgb,var(--c) 25%,#fff)}
-.tag{display:inline-block;margin:0 8px 8px 0;padding:0 8px;border:3px solid var(--c,var(--cy));font-size:22px;color:var(--c,var(--cy));background:0;font-family:inherit}
-.av{display:block;width:100%;height:100%;image-rendering:pixelated}
-.avf{width:150px;height:150px;flex:none;background:linear-gradient(#6a6af0,#1a1a75);box-shadow:0 0 0 4px var(--go),0 0 0 8px var(--ink)}
 .avf img,.avf img.av{width:100%;height:100%;object-fit:cover;display:block;image-rendering:auto}
-.ft{margin-top:40px;padding:24px 0;border-top:4px solid #3a2a9e;color:#ffe9a0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(prefers-reduced-motion:reduce){.stars i,.b{animation:none;transition:none}}
-@media(max-width:860px){:root{--nav-h:120px}.wrap{padding:16px 16px 60px}.card{padding:18px}}
 
 .g{display:grid;grid-template-columns:7fr 5fr;gap:30px;align-items:start}
 .pv{position:sticky;top:16px}
@@ -40,22 +21,22 @@ textarea{height:110px;resize:vertical}
 .up{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
 [hidden]{display:none!important}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cnt{float:right;color:#8a9cff;font-size:22px}
+.addrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.addrow input{flex:1 1 180px;margin:0}.addrow .b{flex:none;margin:0;padding:12px 14px;font-size:10px}
 .err{color:var(--pk);font-size:22px;min-height:22px;margin:-8px 0 8px}
 .toast{display:none;margin:0 0 18px;padding:12px 16px;color:var(--ink);background:var(--gr);box-shadow:0 0 0 4px var(--ink);font-size:26px}
 .toast.on{display:block}
 .pv .avf{width:110px;height:110px;margin-bottom:14px}.pv h3{margin:0 0 6px;font:13px/1.5 'Press Start 2P',monospace;color:#fff6c0;word-break:break-word}
 .hint{font-size:22px;margin:0 0 10px}
 @media(max-width:860px){.g{grid-template-columns:1fr}.pv{position:static;order:-1}.row{grid-template-columns:1fr}}
-.g>*{min-width:0}
-.card p{overflow-wrap:anywhere}
 </style></head><body>
 {% include "partials/navbar.html" %}
 <div class="stars" aria-hidden="true"><i></i></div>
 <div class="wrap">
 <h1 class="px" style="font-size:clamp(16px,3vw,22px);line-height:1.5;margin:6px 0 24px;color:#fff6c0;text-shadow:3px 3px 0 #3f27b0">{% if is_new %}CREATE PROFILE{% else %}EDIT PROFILE{% endif %}</h1>
-{% if is_new %}<div class="toast on" role="status">Welcome! Isi profil dulu sebelum lanjut ke fitur lain.</div>{% endif %}
+{% if is_new %}<div class="toast on" role="status">Welcome! Fill in your profile before using the other features.</div>{% endif %}
 
-<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<form id="pf" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
 {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 <div class="g"><div>
 
@@ -63,21 +44,25 @@ textarea{height:110px;resize:vertical}
 <div class="up"><div class="avf" style="width:120px;height:120px;margin:0">
 {% if form.instance.foto %}<img class="av" src="{{ form.instance.foto.url }}" alt="Your profile photo">{% else %}<svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="No profile photo yet"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg>{% endif %}
 </div><div>
-<input type="file" name="foto" id="fi" class="sr" accept="image/*"><label for="fi" class="b">UPLOAD PHOTO</label>
-<p style="font-size:22px;margin:0">JPG, PNG or WebP. Foto baru tampil setelah SAVE CHANGES.</p><div class="err" role="alert">{{ form.foto.errors|join:" " }}</div></div></div></section>
+<input type="file" name="foto" id="fi" class="sr" accept="image/*"><label for="fi" class="b">UPLOAD PHOTO</label><button type="button" class="b r" id="rmb" {% if not form.instance.foto %}hidden{% endif %}>REMOVE PHOTO</button>
+<input type="checkbox" name="hapus_foto" id="id_hapus_foto" class="sr" tabindex="-1" aria-hidden="true" {% if form.hapus_foto.value %}checked{% endif %}>
+<p style="font-size:22px;margin:0">JPG, PNG or WebP.</p><div class="err" role="alert">{{ form.foto.errors|join:" " }}</div></div></div></section>
 
 <section class="card" style="--c:var(--cy)"><h2>BASICS</h2>
 <label for="{{ form.nama_lengkap.id_for_label }}">{{ form.nama_lengkap.label }}</label>{{ form.nama_lengkap }}<div class="err">{{ form.nama_lengkap.errors|join:" " }}</div>
-<div class="row"><div><label for="{{ form.handle.id_for_label }}">Social Media</label>{{ form.handle }}<div class="err">{{ form.handle.errors|join:" " }}</div></div>
+<div class="row"><div><label for="{{ form.handle.id_for_label }}">{{ form.handle.label }}</label>{{ form.handle }}<div class="err">{{ form.handle.errors|join:" " }}</div></div>
 <div><label for="{{ form.angkatan.id_for_label }}">{{ form.angkatan.label }}</label>{{ form.angkatan }}<div class="err">{{ form.angkatan.errors|join:" " }}</div></div></div>
 <label for="{{ form.jurusan.id_for_label }}">{{ form.jurusan.label }}</label>{{ form.jurusan }}<div class="err">{{ form.jurusan.errors|join:" " }}</div>
-<label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>{{ form.bio }}<p class="hint">Maksimal 160 karakter.</p><div class="err">{{ form.bio.errors|join:" " }}</div></section>
+<label for="{{ form.bio.id_for_label }}">{{ form.bio.label }} <span class="cnt" id="cnt"></span></label>{{ form.bio }}<div class="err">{{ form.bio.errors|join:" " }}</div></section>
 
 <section class="card" style="--c:var(--pk)"><h2>SKILLS</h2><div id="sk">
-{% for c in form.skills %}<label class="chip">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% empty %}<p>Belum ada skill di database. Admin bisa nambahin lewat /admin/.</p>{% endfor %}</div>
+{% for c in form.skills %}<label class="chip">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}
+{% for n in form.skill_baru.value %}<label class="chip"><input type="checkbox" name="skill_baru" value="{{ n }}" checked><span>{{ n }}</span></label>{% endfor %}</div>
 <div class="err">{{ form.skills.errors|join:" " }}</div>
-<label for="{{ form.skill_baru.id_for_label }}" style="margin-top:6px">{{ form.skill_baru.label }}</label>{{ form.skill_baru }}<div class="err">{{ form.skill_baru.errors|join:" " }}</div>
-<p class="hint">Pisahkan dengan koma. Skill baru langsung masuk ke profilmu.</p></section>
+<label for="skill_input" style="margin-top:6px">Add your own skill</label>
+<div class="addrow"><input id="skill_input" type="text" maxlength="30" placeholder="e.g. Golang" autocomplete="off"><button type="button" class="b" id="skill_add">ADD SKILL</button></div>
+<div class="err">{{ form.skill_baru.errors|join:" " }}</div>
+<p class="hint">Type one skill, then click ADD SKILL. Click a chip to cancel it. Max 15 skills.</p></section>
 
 <section class="card" style="--c:var(--pu)"><h2>LOOKING FOR</h2><div id="lk">
 {% for c in form.looking_for %}<label class="chip">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
@@ -93,16 +78,46 @@ textarea{height:110px;resize:vertical}
 {% if not is_new %}<a class="b r" href="{% url 'accounts:profile' %}">CANCEL</a>{% endif %}
 </div>
 
-<aside class="pv"><section class="card" style="--c:var(--pu)"><h2>CURRENT PROFILE</h2>
+<aside class="pv"><section class="card" style="--c:var(--pu)"><h2>LIVE PREVIEW</h2>
 <div class="avf">{% if form.instance.foto %}<img class="av" src="{{ form.instance.foto.url }}" alt="">{% else %}<svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg>{% endif %}</div>
-{% if is_new %}<p>Belum ada profil tersimpan. Isi form lalu klik SAVE CHANGES.</p>
-{% else %}<h3>{{ form.instance.nama_lengkap|upper }}</h3>
-<p style="color:var(--cy)">{% if form.instance.handle %}@{{ form.instance.handle }} · {% endif %}{{ form.instance.jurusan }}, class of {{ form.instance.angkatan }}</p>
-<span class="tag" style="--c:var(--gr)">{{ form.instance.get_status_display }} · {{ form.instance.get_jam_per_minggu_display }} / week</span>
-<p style="margin-top:8px">{{ form.instance.bio }}</p>
-<div>{% for s in form.instance.skills.all %}<span class="tag" style="--c:var(--pk)">{{ s }}</span>{% endfor %}</div>{% endif %}
-</section></aside>
+<h3 id="pn"></h3><p id="ph" style="color:var(--cy)"></p><span class="tag" id="ps" style="--c:var(--gr)"></span><p id="pb" style="margin-top:8px"></p><div id="pk"></div></section></aside>
 </div></form>
 </div>
 {% include "partials/footer.html" %}
+<script>
+var $=function(i){return document.getElementById(i)};
+var SIL='<svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg>';
+function opt(id){var s=$(id);return s.options[s.selectedIndex].text}
+function sync(){
+ $('pn').textContent=($('id_nama_lengkap').value.trim()||'NO NAME').toUpperCase();
+ $('ph').textContent=($('id_handle').value?'@'+$('id_handle').value+' · ':'')+opt('id_jurusan')+', class of '+$('id_angkatan').value;
+ $('ps').textContent=opt('id_status')+' · '+opt('id_jam_per_minggu')+' / week';
+ $('pb').textContent=$('id_bio').value;$('cnt').textContent=$('id_bio').value.length+'/160';
+ var box=$('pk');box.textContent='';
+ [].forEach.call(document.querySelectorAll('#sk input:checked + span'),function(s){
+  var e=document.createElement('span');e.className='tag';e.style.setProperty('--c','var(--pk)');e.textContent=s.textContent;box.appendChild(e)})}
+function showPhoto(u){
+ [].forEach.call(document.querySelectorAll('.avf'),function(a){a.textContent='';
+  if(u){var i=new Image();i.className='av';i.alt='Your profile photo';i.src=u;a.appendChild(i)}else{a.innerHTML=SIL}})}
+function addSkill(){
+ var inp=$('skill_input'),name=inp.value.replace(/\s+/g,' ').trim();
+ if(!name)return;
+ var low=name.toLowerCase(),found=null;
+ [].forEach.call(document.querySelectorAll('#sk .chip'),function(l){if(l.querySelector('span').textContent.trim().toLowerCase()===low)found=l});
+ if(found){found.querySelector('input').checked=true}
+ else{
+  var l=document.createElement('label');l.className='chip';
+  var c=document.createElement('input');c.type='checkbox';c.name='skill_baru';c.value=name;c.checked=true;
+  var s=document.createElement('span');s.textContent=name;
+  l.appendChild(c);l.appendChild(s);$('sk').appendChild(l)}
+ inp.value='';inp.focus();sync()}
+$('skill_add').onclick=addSkill;
+$('skill_input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addSkill()}});
+$('fi').onchange=function(){var f=this.files[0];if(!f||!/^image\//.test(f.type))return;
+ $('id_hapus_foto').checked=false;$('rmb').hidden=false;showPhoto(URL.createObjectURL(f))};
+$('rmb').onclick=function(){$('fi').value='';$('id_hapus_foto').checked=true;showPhoto(null);this.hidden=true};
+if($('id_hapus_foto').checked){showPhoto(null);$('rmb').hidden=true}
+var f=$('pf');f.addEventListener('input',sync);f.addEventListener('change',sync);
+sync();
+</script>
 </body></html>
