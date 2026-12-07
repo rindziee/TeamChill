@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
@@ -7,7 +8,7 @@ from competitions.models import Competition
 def landing(request):
     if request.user.is_authenticated:
         return redirect("core:home")
-    return render(request, "core/landing.html")
+    return render(request, "core/landing.html", {"debug": settings.DEBUG})
 
 
 @login_required

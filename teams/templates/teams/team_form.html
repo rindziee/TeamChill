@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Buat Tim – TeamChill{% endblock %}
+{% block content %}
+<style>
+.tf{color:#f0ecff;font-family:'VT323',monospace;max-width:560px;margin:0 auto}
+.tf h1{font-family:'Press Start 2P',monospace;font-weight:400;text-align:center;font-size:clamp(15px,3.4vw,20px);line-height:1.5;margin:10px 0 6px;text-shadow:3px 3px 0 #3f27b0;color:#fff}
+.tf .sub{text-align:center;color:#9fe8ff;margin:0 0 18px;font-size:23px}
+.tf .box{padding:18px;background:linear-gradient(rgba(34,28,130,.94),rgba(8,10,60,.96));border:4px solid #b9a8ff;box-shadow:inset 0 0 0 3px #4a5af0,6px 6px 0 rgba(4,5,28,.9)}
+.tf .fld{margin-bottom:14px}
+.tf label{display:block;color:#9fe8ff;font-size:22px;margin-bottom:4px}
+.tf input[type=text],.tf input[type=number],.tf textarea,.tf select{width:100%;font:22px 'VT323',monospace;color:#fff;background:#06082e;border:3px solid #8a9cff;padding:7px 9px}
+.tf textarea{min-height:80px;resize:vertical}
+.tf ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tf ul li{display:flex;align-items:center;gap:6px}
+.tf ul li label{margin:0;font-size:21px;color:#cfe9ff}
+.tf .err{color:#ff7ad9;font-size:19px;margin-top:4px}
+.tf .hint{color:#b9a8ff;font-size:18px;margin-top:4px}
+.tf .tf-btn{display:inline-block;margin:8px 8px 0 0;padding:14px 20px;font:11px 'Press Start 2P',monospace;text-decoration:none;border:0;cursor:pointer;color:#04051c;background:linear-gradient(#c8ffd9,#3fd68a);box-shadow:0 6px 0 #1a7a4a,0 0 0 4px #04051c}
+.tf .tf-btn.ghost{background:linear-gradient(#6a48e0,#3f27b0);color:#fff;box-shadow:0 6px 0 #1a1060,0 0 0 4px #04051c}
+</style>
+
+<div class="tf">
+  <h1>BUAT TIM</h1>
+  <p class="sub">Bikin party buat lomba, lalu ajak partner dari Discover.</p>
+  <form method="post" class="box" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}
+    <div class="fld">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div class="err">{{ field.errors|join:" " }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button class="tf-btn" type="submit">BUAT TIM</button>
+    <a class="tf-btn ghost" href="{% url 'teams:list' %}">BATAL</a>
+  </form>
+</div>
+{% endblock %}

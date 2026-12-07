@@ -9,6 +9,7 @@
     <li><a {% if has_profile %}href="{% url 'chat:inbox' %}"{% else %}class="off" aria-disabled="true" tabindex="-1"{% endif %}{% if app == 'chat' %} class="on"{% endif %}>Chat</a></li>
     <li><a {% if has_profile %}href="{% url 'notifications:list' %}"{% else %}class="off" aria-disabled="true" tabindex="-1"{% endif %}{% if app == 'notifications' %} class="on"{% endif %}>Notifikasi{% if unread_notifications %}<span class="cnt">{{ unread_notifications }}</span>{% endif %}</a></li>
     <li><a href="{% if has_profile %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:profile_edit' %}{% endif %}" class="{% if app == 'accounts' %}on{% endif %}">Profil</a></li>
+    <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav-logout" type="submit">Logout</button></form></li>
   </ul>
 </nav>
 {% endwith %}
