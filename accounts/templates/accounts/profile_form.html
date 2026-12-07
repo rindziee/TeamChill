@@ -49,8 +49,7 @@ textarea{height:110px;resize:vertical}
 @media(max-width:860px){.g{grid-template-columns:1fr}.pv{position:static;order:-1}.row{grid-template-columns:1fr}}
 </style></head><body><div class="stars" aria-hidden="true"><i></i></div>
 <div class="wrap">
-<nav class="nav"><a class="lg px" href="#"><i></i>TEAMCHILL</a>
-<ul><li><a href="#">Home</a></li><li><a href="#">Discover</a></li><li><a href="#">Team</a></li><li><a href="#">Chat</a></li><li><a href="#">Notifications</a></li><li><a class="on" href="#" id="np">Profile</a></li></ul></nav>
+  {% include "partials/navbar.html" %}
 <h1 class="px" style="font-size:clamp(16px,3vw,22px);line-height:1.5;margin:6px 0 24px;color:#fff6c0;text-shadow:3px 3px 0 #3f27b0">EDIT PROFILE</h1>
 <div class="toast" id="toast" role="status">Profile saved. <a href="#" id="bk">Back to profile</a></div>
 <div class="g"><div>
@@ -76,7 +75,7 @@ textarea{height:110px;resize:vertical}
 <aside class="pv"><section class="card" style="--c:var(--pu)"><h2>LIVE PREVIEW</h2>
 <div class="avf"><svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="No profile photo yet"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg></div>
 <h3 id="pn"></h3><p id="ph" style="color:var(--cy)"></p><span class="tag" id="ps" style="--c:var(--gr)"></span><p id="pb" style="margin-top:8px"></p><div id="pk"></div></section></aside>
-</div><div class="ft px" style="font-size:10px"><span>TEAMCHILL</span><span>Chillll.</span></div></div>
+</div>{% include "partials/footer.html" %}</div>
 <script>
 var $=function(i){return document.getElementById(i)},root=document.documentElement;
 var SK=['React','Figma','UI design','Python','SQL','Pitching','Flutter','Data viz','Copywriting','Public speaking'],SKon=['React','Figma','UI design','Python','SQL','Pitching'];

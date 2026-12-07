@@ -43,8 +43,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:860px){.g{grid-template-columns:1fr}.avf{width:120px;height:120px}}
 </style></head><body><div class="stars" aria-hidden="true"><i></i></div>
 <div class="wrap">
-<nav class="nav"><a class="lg px" href="#"><i></i>TEAMCHILL</a>
-<ul><li><a href="#">Home</a></li><li><a href="#">Discover</a></li><li><a href="#">Team</a></li><li><a href="#">Chat</a></li><li><a href="#">Notifications</a></li><li><a class="on" href="#">Profile</a></li></ul></nav>
+    {% include "partials/navbar.html" %}
 
 <section class="card hero" aria-label="Profile summary">
 <div class="avf"><svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="No profile photo yet"><g fill="#8a9cff"><rect x="5" y="3" width="6" height="6"/><rect x="6" y="9" width="4" height="1"/><rect x="3" y="11" width="10" height="5"/><rect x="4" y="10" width="8" height="1"/></g></svg></div>
@@ -67,5 +66,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="h4"><b>UI/UX CONTEST</b><span>Finalist · Team Pixelpals</span></div>
 <div class="h4"><b>BUSINESS CASE</b><span>Participant · Solo</span></div></section>
 </div></div>
-<div class="ft px" style="font-size:10px"><span>TEAMCHILL</span><span>Chillll.</span></div>
+{% include "partials/footer.html" %}
+</div></body></html>
 </div></body></html>

@@ -1,19 +1,145 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="flex items-center justify-between">
-  <h1 class="text-2xl font-bold">Notifikasi</h1>
-  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}
-    <button class="text-sm text-indigo-600">Tandai semua dibaca</button>
-  </form>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamChill – Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04051c;--ink:#f0ecff;--cy:#6fe0ff;--vi:#b08aff;--go:#ffd27a;--gr:#7dffb0;--or:#ff9a5a;--bl:#8fb4ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;font-family:'VT323',monospace;font-size:24px;color:var(--ink);min-height:100vh;background:linear-gradient(#04051c 0,#0b1042 14%,#1a1a8a 40%,#3a2ab0 70%,#2a1c78 100%) fixed}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;left:0;top:0;width:3px;height:3px;background:#fff;box-shadow:90px 60px #fff,330px 140px #9ff4ff,610px 40px #fff,900px 210px #ffd27a,1120px 80px #fff,1260px 300px #b08aff,190px 320px #fff,470px 420px #9ff4ff,760px 520px #fff,1040px 460px #ff8ab8,60px 560px #fff,1340px 120px #fff;animation:tw 1.6s steps(2) infinite}
+@keyframes tw{0%{opacity:1}100%{opacity:.3}}
+@keyframes fl{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+@keyframes pin{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
+.crt{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(4,5,28,.45))}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 24px 40px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 0}
+.lg{display:flex;align-items:center;gap:12px;font:16px 'Press Start 2P',monospace;color:#fff6c0;text-decoration:none}
+.lg i{width:22px;height:22px;background:linear-gradient(#fff,#6fe0ff 50%,#5a3fd0);box-shadow:inset 0 0 0 4px #e9d5ff}
+.nav ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.nav a{text-decoration:none}
+.nav li:nth-child(1) a{color:var(--go)}.nav li:nth-child(2) a{color:var(--cy)}.nav li:nth-child(3) a{color:var(--bl)}
+.nav li:nth-child(4) a{color:var(--gr)}.nav li:nth-child(5) a{color:var(--or)}.nav li:nth-child(6) a{color:var(--vi)}
+.nav a.on{border-bottom:3px solid currentColor}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 5px;background:#ff5a7a;color:#fff;font:10px/20px 'Press Start 2P',monospace;text-align:center;vertical-align:middle;box-shadow:0 0 0 2px #04051c}
+.b{display:inline-block;padding:12px 16px;font:12px 'Press Start 2P',monospace;border:0;cursor:pointer;color:#04051c;text-decoration:none;transition:transform .1s steps(2);
+background:linear-gradient(color-mix(in srgb,var(--c,#ffb03a) 45%,#fff),var(--c,#ffb03a));box-shadow:0 6px 0 color-mix(in srgb,var(--c,#ffb03a) 45%,#000),0 0 0 4px #04051c}
+.b:hover{transform:translateY(-3px)}.b:active{transform:translateY(3px)}
+.b.sm{font-size:10px;padding:9px 12px}.b.vi{--c:#a88aff;color:#fff}
+.card{--c:#a98aff;position:relative;margin:4px;padding:22px;
+background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),linear-gradient(color-mix(in srgb,var(--c) 24%,#1a1470),color-mix(in srgb,var(--c) 9%,#080a3c));
+box-shadow:0 -4px var(--c),0 4px var(--c),-4px 0 var(--c),4px 0 var(--c),inset 0 0 0 3px color-mix(in srgb,var(--c) 55%,#1a1a75),12px 12px 0 rgba(4,5,28,.85)}
+.card h3{margin:0 0 14px;font:13px/1.5 'Press Start 2P',monospace;color:var(--c)}
+.card h3::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:var(--c)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0 6px}
+.head form{margin:0}
+h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px 0 #3f27b0}
+.sub{color:var(--or);font-size:26px}
+.tabs{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
+.tab{font:11px 'Press Start 2P',monospace;padding:12px 14px;background:#10145e;color:#bcd0ff;border:0;cursor:pointer;text-decoration:none;box-shadow:0 0 0 3px #4a5af0}
+.tab.on{background:var(--or);color:#04051c;box-shadow:0 0 0 3px #04051c,0 0 0 6px var(--or)}
+.cols{display:grid;grid-template-columns:1.9fr 1fr;gap:26px;align-items:start}
+.grp{margin:22px 0 12px;font:11px 'Press Start 2P',monospace;color:var(--cy)}
+.grp:first-child{margin-top:0}
+.n{--c:#b08aff;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;padding:14px 12px;margin-bottom:10px;background:rgba(4,5,28,.45);box-shadow:inset 4px 0 0 transparent;animation:pin .25s steps(3)}
+.n.un{background:color-mix(in srgb,var(--c) 14%,#0a0e50);box-shadow:inset 4px 0 0 var(--c)}
+.ic{width:46px;height:46px;display:grid;place-items:center;font:16px 'Press Start 2P',monospace;color:#04051c;background:linear-gradient(color-mix(in srgb,var(--c) 40%,#fff),var(--c));box-shadow:0 0 0 3px #04051c,0 0 0 5px var(--c)}
+.n b{font:11px/1.6 'Press Start 2P',monospace;color:#fff;display:block;margin-bottom:4px}
+.n p{margin:0 0 8px;font-size:24px;line-height:1.1;color:#cfe0ff}
+.n .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.meta{text-align:right;font-size:22px;color:#9fb4ff;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.meta form{margin:0}
+.dot{width:12px;height:12px;background:var(--c);animation:tw 1.2s steps(2) infinite}
+.x{border:0;background:none;color:#7a8ad0;font:10px 'Press Start 2P',monospace;cursor:pointer;padding:4px}.x:hover{color:#ff7a8a}
+.empty{text-align:center;padding:40px 10px}
+.empty .fc{width:56px;height:56px;margin:0 auto 16px;background:linear-gradient(#fff9c8,#ffb820);clip-path:polygon(22% 0,78% 0,78% 8%,100% 8%,100% 42%,86% 42%,74% 58%,62% 58%,62% 70%,82% 80%,82% 100%,18% 100%,18% 80%,38% 70%,38% 58%,26% 58%,14% 42%,0 42%,0 8%,22% 8%);animation:fl 2s steps(4) infinite}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:3px dotted #3a4aa8;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:var(--ink);font:24px 'VT323',monospace;cursor:pointer;text-align:left}
+.setf{margin:0}.setf:last-of-type .set{border-bottom:0}
+.sw{width:50px;height:24px;flex:none;background:#1a1a60;box-shadow:0 0 0 3px var(--c)}
+.sw::after{content:"";display:block;width:20px;height:20px;margin:2px;background:#6b6bb0;transition:transform .15s steps(3)}
+.set[aria-pressed=true] .sw::after{transform:translateX(26px);background:var(--gr)}
+.note{margin:12px 0 0;font-size:20px;color:#9fb4ff}
+.sum div{display:flex;justify-content:space-between;padding:6px 0;font-size:25px}.sum b{font:12px 'Press Start 2P',monospace;color:var(--c)}
+.ft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-top:56px;padding:26px 0;border-top:4px solid #3a2a9e}
+.ft ul{display:flex;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}.ft a{color:var(--ink);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:12px 16px;font:11px 'Press Start 2P',monospace;background:var(--gr);color:#04051c;box-shadow:0 0 0 4px #04051c;animation:toast 2.4s forwards}
+@keyframes toast{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.stars i,.n,.dot,.empty .fc{animation:none}}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.n{grid-template-columns:auto 1fr}.meta{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"><i></i></div><div class="crt"></div>
+<div class="wrap">
+  {% include "partials/navbar.html" %}
+  <div class="head">
+    <div><h1>NOTIFICATIONS</h1><div class="sub">Be the first to know when there’s a match.</div></div>
+    <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+      <button class="b vi sm" type="submit">MARK ALL READ</button>
+    </form>
+  </div>
+
+  <div class="tabs" role="tablist">
+    {% for t in tabs %}<a class="tab {% if t.active %}on{% endif %}" role="tab" aria-selected="{{ t.active|yesno:'true,false' }}" href="{% url 'notifications:list' %}{% if t.key != 'all' %}?tab={{ t.key }}{% endif %}">{{ t.label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="cols">
+    <section class="card" style="--c:#ff9a5a"><h3>INBOX</h3>
+      <div id="list">
+        {% for n in items %}
+        {% ifchanged n.group %}<div class="grp">{{ n.group }}</div>{% endifchanged %}
+        <div class="n {% if not n.is_read %}un{% endif %}" style="--c:{{ n.color }}">
+          <div class="ic" aria-hidden="true">{{ n.icon }}</div>
+          <div>
+            <b>{{ n.get_type_display|upper }}</b>
+            <p>{{ n.message }}</p>
+            {% if n.url or not n.is_read %}
+            <div class="acts">
+              <a class="b sm" href="{% url 'notifications:open' n.pk %}">{% if n.url %}OPEN{% else %}MARK READ{% endif %}</a>
+            </div>
+            {% endif %}
+          </div>
+          <div class="meta">
+            <span>{{ n.ago }}</span>
+            {% if not n.is_read %}<i class="dot"></i>{% endif %}
+            <form method="post" action="{% url 'notifications:delete' n.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+              <button class="x" type="submit" aria-label="Dismiss">X</button>
+            </form>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty">
+          <div class="fc"></div>
+          <div style="font:12px/1.8 'Press Start 2P',monospace;color:#fff">ALL CAUGHT UP</div>
+          <p style="font-size:26px;color:var(--cy);margin:8px 0 0">Nothing here. Chillll.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <aside style="display:flex;flex-direction:column;gap:26px">
+      <div class="card sum" style="--c:#6fe0ff"><h3>SUMMARY</h3>
+        <div><span>Unread</span><b>{{ unread }}</b></div>
+        <div><span>Pending requests</span><b>{{ pending }}</b></div>
+        <div><span>Total</span><b>{{ total }}</b></div>
+      </div>
+      <div class="card" style="--c:#b08aff"><h3>ALERT SETTINGS</h3>
+        {% for st in alert_settings %}
+        <form class="setf" method="post" action="{% url 'notifications:toggle' st.key %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+          <button class="set" type="submit" aria-pressed="{{ st.on|yesno:'true,false' }}"><span>{{ st.label }}</span><span class="sw"></span></button>
+        </form>
+        {% endfor %}
+        <p class="note">Hides these types while you stay logged in.</p>
+      </div>
+    </aside>
+  </div>
 </div>
-<ul class="mt-4 divide-y rounded bg-white">
-  {% for n in items %}
-  <li class="p-3 {% if not n.is_read %}bg-indigo-50{% endif %}">
-    <a href="{% url 'notifications:open' n.pk %}">{{ n.message }}</a>
-    <div class="text-xs text-gray-500">{{ n.created_at|timesince }} lalu</div>
-  </li>
-  {% empty %}
-  <li class="p-3 text-gray-500">Belum ada notifikasi.</li>
-  {% endfor %}
-</ul>
-{% endblock %}
+{% include "partials/footer.html" %}
+{% for m in messages %}<div class="toast" role="status">{{ m }}</div>{% endfor %}
+</body></html>
