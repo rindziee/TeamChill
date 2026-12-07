@@ -12,6 +12,7 @@
 .lg .hrt{width:26px;height:24px}
 
 /* ---------- NAVBAR ---------- */
+.nav a.off{pointer-events:none;opacity:.35;cursor:not-allowed}
 .nav{box-sizing:border-box;font-family:'VT323',monospace;line-height:1.25;letter-spacing:.2px;position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:100vw;margin-left:calc(50% - 50vw);padding:26px 64px;background:transparent}
 .nav ul{display:flex;flex-wrap:wrap;gap:34px;list-style:none;margin:0;padding:0}
 .nav a{display:flex;align-items:center;font-size:28px;color:var(--go);text-decoration:none;border-bottom:3px solid transparent}

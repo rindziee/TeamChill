@@ -1,17 +1,25 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
-from django.http import HttpResponse
-from django.urls import reverse
-from django.conf import settings
+import logging
+import xml.etree.ElementTree as ET
+from urllib.parse import urlencode
 
 import requests
-import xml.etree.ElementTree as ET
+from django.conf import settings
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
 
-from urllib.parse import urlencode
-from .forms import ProfileForm
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from django.contrib.auth import login
-from django.contrib.auth import get_user_model
+from .forms import AchievementForm, ProfileForm
+from .models import Achievement
+
+logger = logging.getLogger(__name__)
+
+CAS_NS = {"cas": "http://www.yale.edu/tp/cas"}
+
 
 @login_required
 def profile_edit(request):
@@ -22,44 +30,120 @@ def profile_edit(request):
         obj.user = request.user
         obj.save()
         form.save_m2m()
-        return redirect("accounts:profile") 
+        return redirect("accounts:profile")
     return render(request, "accounts/profile_form.html", {"form": form})
 
-# ini buat ngambil sso
-RAW_TICKET_TEST = True  # True = tampilkan tiket mentah buat tes curl, False = login normal
+
+def _sso_url(path, **params):
+    return settings.SSO_SERVER_URL.rstrip("/") + path + ("?" + urlencode(params) if params else "")
+
 
 def sso_login(request):
     ticket = request.GET.get("ticket")
     service = request.build_absolute_uri(reverse("accounts:login"))
-    if ticket:
+
+    if not ticket:
+        return redirect(_sso_url("/login", service=service))
+
+    try:
         response = requests.get(
-            settings.SSO_SERVER_URL.rstrip("/") + "/serviceValidate",
+            _sso_url("/serviceValidate"),
             params={"ticket": ticket, "service": service},
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=10,
         )
-        print("BODY:", response.text)
+        response.raise_for_status()
         root = ET.fromstring(response.content)
-        ns = {"cas": "http://www.yale.edu/tp/cas"}
-        username = root.findtext("cas:authenticationSuccess/cas:user", namespaces=ns)
-        if username is None:
-            login_url = settings.SSO_SERVER_URL.rstrip("/") + "/login?" + urlencode({"service": service})
-            if not request.session.get("sso_retry"):
-                request.session["sso_retry"] = True
-                return redirect(login_url)
-            request.session.pop("sso_retry", None)
-            return HttpResponse("Login SSO gagal", status=401)
+    except (requests.RequestException, ET.ParseError):
+        logger.exception("Validasi tiket SSO gagal")
+        return HttpResponse("Server SSO tidak bisa dihubungi / respons tidak valid", status=502)
+
+    username = root.findtext("cas:authenticationSuccess/cas:user", namespaces=CAS_NS)
+
+    if not username:
+        # tiket ditolak: coba ulang login satu kali, habis itu nyerah (anti redirect loop)
+        if not request.session.get("sso_retry"):
+            request.session["sso_retry"] = True
+            return redirect(_sso_url("/login", service=service))
         request.session.pop("sso_retry", None)
-        User = get_user_model()
-        user, created = User.objects.get_or_create(username=username)
-        login(request, user)
-        return redirect("core:home")
-    return redirect(settings.SSO_SERVER_URL.rstrip("/") + "/login?" + urlencode({"service": service}))
+        return HttpResponse("Login SSO gagal", status=401)
+
+    request.session.pop("sso_retry", None)
+
+    User = get_user_model()
+    user, created = User.objects.get_or_create(username=username)
+    if created:
+        user.set_unusable_password()  # akun SSO, nggak login pakai password
+        user.save(update_fields=["password"])
+
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+
+    # user baru / belum isi profil -> langsung ke form profil
+    if getattr(user, "profile", None) is None:
+        return redirect("accounts:profile_edit")
+    return redirect("core:home")
+
 
 # TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD
 @login_required
+def profile_edit(request):
+    profile = getattr(request.user, "profile", None)
+    is_new = profile is None
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save(commit=False)
+        obj.user = request.user
+        obj.save()
+        form.save_m2m()
+        return redirect("core:home" if is_new else "accounts:profile")
+    return render(request, "accounts/profile_form.html", {"form": form, "is_new": is_new})
+
+
+@login_required
+def _detail_context(profile, achievement_form=None):
+    achievements = profile.achievements.all()
+    filled = [
+        profile.nama_lengkap, profile.handle, profile.jurusan, profile.angkatan,
+        profile.bio, profile.foto, profile.github or profile.linkedin or profile.portfolio,
+        profile.skills.exists(), profile.looking_for,
+    ]
+    return {
+        "profile": profile,
+        "pct": int(100 * sum(bool(x) for x in filled) / len(filled)),
+        "achievements": achievements,
+        "contests_count": achievements.count(),
+        "podiums_count": achievements.filter(peringkat__in=Achievement.PODIUM).count(),
+        "teams_count": 0,  # TODO(teams): isi dari app teams kalau sudah jadi
+        "achievement_form": achievement_form or AchievementForm(),
+    }
+
+
+@login_required
 def profile_detail(request):
     profile = getattr(request.user, "profile", None)
-    if profile is None:  # belum isi profil
+    if profile is None:
         return redirect("accounts:profile_edit")
-    return render(request, "accounts/profile_detail.html", {"profile": profile}) 
+    return render(request, "accounts/profile_detail.html", _detail_context(profile))
+
+
+@login_required
+@require_POST
+def achievement_add(request):
+    profile = getattr(request.user, "profile", None)
+    if profile is None:
+        return redirect("accounts:profile_edit")
+    form = AchievementForm(request.POST)
+    if form.is_valid():
+        obj = form.save(commit=False)
+        obj.profile = profile
+        obj.save()
+        return redirect("accounts:profile")
+    return render(request, "accounts/profile_detail.html", _detail_context(profile, form))
+
+
+@login_required
+@require_POST
+def achievement_delete(request, pk):
+    obj = get_object_or_404(Achievement, pk=pk, profile__user=request.user)
+    obj.delete()
+    return redirect("accounts:profile")
