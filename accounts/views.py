@@ -7,10 +7,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
-from django.urls import reverse
-
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import AchievementForm, ProfileForm
@@ -19,19 +17,6 @@ from .models import Achievement
 logger = logging.getLogger(__name__)
 
 CAS_NS = {"cas": "http://www.yale.edu/tp/cas"}
-
-
-@login_required
-def profile_edit(request):
-    profile = getattr(request.user, "profile", None)  # None kalau belum punya
-    form = ProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    if request.method == "POST" and form.is_valid():
-        obj = form.save(commit=False)
-        obj.user = request.user
-        obj.save()
-        form.save_m2m()
-        return redirect("accounts:profile")
-    return render(request, "accounts/profile_form.html", {"form": form})
 
 
 def _sso_url(path, **params):
@@ -84,22 +69,36 @@ def sso_login(request):
     return redirect("core:home")
 
 
-# TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD
 @login_required
 def profile_edit(request):
     profile = getattr(request.user, "profile", None)
     is_new = profile is None
     form = ProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    if request.method == "POST" and form.is_valid():
+    previewing = request.method == "POST" and "preview" in request.POST
+
+    if request.method == "POST" and not previewing and form.is_valid():
         obj = form.save(commit=False)
         obj.user = request.user
         obj.save()
         form.save_m2m()
+        form.add_new_skills(obj)
         return redirect("core:home" if is_new else "accounts:profile")
-    return render(request, "accounts/profile_form.html", {"form": form, "is_new": is_new})
+
+    preview_skills = []
+    if previewing and form.is_valid():
+        preview_skills = list(dict.fromkeys(
+            [s.name for s in form.cleaned_data["skills"]] + form.cleaned_data["skill_baru"]
+        ))
+
+    return render(request, "accounts/profile_form.html", {
+        "form": form,
+        "is_new": is_new,
+        "previewing": previewing,
+        "preview_skills": preview_skills,
+        "new_photo": "foto" in request.FILES,
+    })
 
 
-@login_required
 def _detail_context(profile, achievement_form=None):
     achievements = profile.achievements.all()
     filled = [
