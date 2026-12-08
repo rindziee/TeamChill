@@ -1,14 +1,38 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:  # di Vercel env var diisi lewat dashboard, .env gak dipakai
+    pass
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-from dotenv import load_dotenv
-load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-ganti-di-production")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
+def _csv(name, default=""):
+    return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
+
+
+# ---------- keamanan dasar ----------
+# DEBUG default MATI. Buat dev lokal, tambahin DJANGO_DEBUG=1 di file .env kamu.
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-ganti-di-production"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY wajib diisi kalau DEBUG mati (isi di dashboard Vercel).")
+
+ALLOWED_HOSTS = _csv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# contoh: https://nama-project.vercel.app
+CSRF_TRUSTED_ORIGINS = _csv("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# ---------- apps ----------
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -60,13 +84,16 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+# ---------- database ----------
+# Production: isi DATABASE_URL (connection string Neon). Lokal: otomatis SQLite.
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=0,  # serverless: jangan tahan koneksi
+    )
 }
 
+# ---------- auth ----------
 # PENTING: custom user harus di-set SEBELUM migrate pertama kali
 AUTH_USER_MODEL = "accounts.User"
 
@@ -80,15 +107,29 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:landing"  # landing yang nentuin: profil kosong -> isi profil, else -> home
 LOGOUT_REDIRECT_URL = "core:landing"
 
+# ---------- i18n ----------
 LANGUAGE_CODE = "id"
 TIME_ZONE = "Asia/Jakarta"
 USE_I18N = True
 USE_TZ = True
 
+# ---------- static & media ----------
+# Di Vercel: collectstatic jalan otomatis pas build, file disajikan dari CDN.
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# CATATAN: di Vercel disk-nya sementara, foto upload (MEDIA) gak bakal awet.
+# Buat production, pindahin ke storage eksternal (django-storages / Cloudinary / S3).
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ---------- keamanan production ----------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Vercel ada di depan app
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
