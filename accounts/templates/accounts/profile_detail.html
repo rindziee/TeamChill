@@ -46,6 +46,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:
 
 <div class="g"><div>
 <section class="card" style="--c:var(--go)"><h2>STATS</h2><div class="stats s3"><div><b>{{ contests_count }}</b>Contests</div><div><b>{{ podiums_count }}</b>Podiums</div><div><b>{{ teams_count }}</b>Teams</div></div></section>
+{% if missing %}<section class="card" style="--c:var(--pk)"><h2>TO COMPLETE</h2>
+{% for m in missing %}<span class="tag">{{ m }}</span>{% endfor %}
+<p style="margin-top:8px"><a class="ln" href="{% url 'accounts:profile_edit' %}">Complete your profile</a></p></section>{% endif %}
 <section class="card" style="--c:var(--gr)"><h2>CURRENT TEAM</h2><p>You haven't joined a team yet.</p></section>
 <section class="card" style="--c:var(--or)"><h2>FIND ME ON</h2>
 {% if profile.github %}<a class="ln" href="{{ profile.github }}" target="_blank" rel="noopener">{{ profile.github }}</a>{% endif %}

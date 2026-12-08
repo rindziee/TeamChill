@@ -134,16 +134,28 @@ def profile_edit(request):
     })
 
 
+def _completeness(profile):
+    """Daftar kelengkapan profil: [(label, sudah_terisi)]."""
+    return [
+        ("Photo", bool(profile.foto)),
+        ("Display name", bool(profile.nama_lengkap)),
+        ("Social media", bool(profile.handle)),
+        ("Major", bool(profile.jurusan)),
+        ("Class of", bool(profile.angkatan)),
+        ("Bio", bool(profile.bio)),
+        ("Links", bool(profile.github or profile.linkedin or profile.portfolio)),
+        ("Skills", profile.skills.exists()),
+        ("Looking for", bool(profile.looking_for)),
+    ]
+
+
 def _detail_context(profile, achievement_form=None):
     achievements = profile.achievements.all()
-    filled = [
-        profile.nama_lengkap, profile.handle, profile.jurusan, profile.angkatan,
-        profile.bio, profile.foto, profile.github or profile.linkedin or profile.portfolio,
-        profile.skills.exists(), profile.looking_for,
-    ]
+    checklist = _completeness(profile)
     return {
         "profile": profile,
-        "pct": int(100 * sum(bool(x) for x in filled) / len(filled)),
+        "pct": int(100 * sum(done for _, done in checklist) / len(checklist)),
+        "missing": [label for label, done in checklist if not done],
         "achievements": achievements,
         "contests_count": achievements.count(),
         "podiums_count": achievements.filter(peringkat__in=Achievement.PODIUM).count(),
