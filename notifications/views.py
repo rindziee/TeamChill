@@ -132,3 +132,11 @@ def toggle_setting(request, key):
         messages.success(request, "ALERTS MUTED")
     set_muted(request.user, muted)
     return redirect(_list_url(request))
+
+@login_required
+@require_POST
+def clear_read(request):
+    """Hapus semua notifikasi yang sudah dibaca milik user ini."""
+    deleted, _ = request.user.notifications.filter(is_read=True).delete()
+    messages.success(request, f"{deleted} READ CLEARED" if deleted else "NOTHING TO CLEAR")
+    return redirect(_list_url(request))
