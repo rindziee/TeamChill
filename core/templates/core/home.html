@@ -260,18 +260,18 @@ body:has(.tc-home){overflow-x:hidden;overflow-x:clip}
       <div>
         <div class="ey" id="tc-roleEy">BASECAMP · QUEST HUB</div>
         <h1 class="name">WELCOME BACK, {{ display_name|upper }}</h1>
-        <p class="bio">2 pending team updates and 3 top-matched teammates ready for your squad.</p>
+        <p class="bio">{{ pending_updates }} pending team update{{ pending_updates|pluralize }}, {{ unread_count }} unread notification{{ unread_count|pluralize }}, and {{ recommended|length }} top-matched teammate{{ recommended|length|pluralize }} ready for your squad.</p>
         <div class="cta-row">
-          <a class="b sm" href="/discover/">START SWIPING</a>
-          <a class="b vi sm" href="/teams/#create">+ CREATE TEAM</a>
+          <a class="b sm" href="{% url 'matching:swipe' %}">START SWIPING</a>
+          <a class="b vi sm" href="{% url 'teams:create' %}">+ CREATE TEAM</a>
         </div>
       </div>
 
       <div class="side">
         <div class="status-box">
-          <button class="status" id="tc-open" aria-pressed="true" type="button">
+          <button class="status" id="tc-open" aria-pressed="{{ open_to_team|yesno:'true,false' }}" type="button" data-url="{% url 'core:toggle_open' %}">
             <span class="sw"></span>
-            <span id="tc-openT">Open to team</span>
+            <span id="tc-openT">{% if open_to_team %}Open to team{% else %}Not looking{% endif %}</span>
           </button>
         </div>
         <div class="mini-tags">
@@ -300,113 +300,136 @@ body:has(.tc-home){overflow-x:hidden;overflow-x:clip}
   </section>
 
   <div class="stats">
-    <div class="card stat" style="--c:#ff8ab8"><span class="g"><i class="hrt big"></i></span><div><b>12</b><small>MATCHES</small></div></div>
-    <div class="card stat" style="--c:#6fe0ff"><span class="g"><svg id="tc-icParty" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg></span><div><b>3</b><small>TEAMS</small></div></div>
+    <div class="card stat" style="--c:#ff8ab8"><span class="g"><i class="hrt big"></i></span><div><b>{{ match_count }}</b><small>MATCHES</small></div></div>
+    <div class="card stat" style="--c:#6fe0ff"><span class="g"><svg id="tc-icParty" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg></span><div><b>{{ team_count }}</b><small>TEAMS</small></div></div>
       </div>
 
   <div class="cols">
     <section class="card" style="--c:#b08aff">
       <div class="card-hd">
         <h3>ACTIVE TEAM</h3>
-        <a class="card-link" href="/teams/">ALL TEAMS -&gt;</a>
+        <a class="card-link" href="{% url 'teams:list' %}">ALL TEAMS -&gt;</a>
       </div>
+      {% if team %}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
-        <div class="px" style="font-size:12px;line-height:1.6;color:#fff">TEAM BETA · UI/UX CONTEST</div>
-        <span class="tag" style="--tc:#7dffb0;font-size:19px">RECRUITING</span>
+        <div class="px" style="font-size:12px;line-height:1.6;color:#fff">{{ team.obj.nama|upper }} · {{ team.obj.competition.name|upper }}</div>
+        {% if team.full %}<span class="tag" style="--tc:#ff9a5a;font-size:19px">FULL</span>{% else %}<span class="tag" style="--tc:#7dffb0;font-size:19px">RECRUITING</span>{% endif %}
       </div>
-      <div class="sl" id="tc-partySlots"></div>
-      <div id="tc-partyMembers"></div>
+      <div class="sl" id="tc-partySlots">{% for filled in team.slots %}<i class="{% if not filled %}e{% endif %}"></i>{% endfor %}<b>{{ team.taken }}/{{ team.obj.max_members }}</b></div>
+      <div id="tc-partyMembers">
+        {% for m in team.members %}<div class="mem" style="--mc:{{ m.color }}"><i></i>{{ m.label }}</div>{% endfor %}
+        <div class="mem" style="--mc:#ff9a5a;opacity:.75"><i></i>{% if team.full %}Team Full!{% elif team.needs %}Needs: {{ team.needs }}{% else %}Open slots available{% endif %}</div>
+      </div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
-        <a class="b vi sm" href="/chat/">OPEN TEAM CHAT</a>
-        <a class="b ghost sm" href="/teams/">TEAM BOARD</a>
+        <a class="b vi sm" href="{{ team.chat_url }}">OPEN TEAM CHAT</a>
+        <a class="b ghost sm" href="{{ team.board_url }}">TEAM BOARD</a>
       </div>
+      {% else %}
+      <p style="font-size:22px;line-height:1.2;color:var(--mut);margin:8px 0 16px">Kamu belum punya tim{% if active %} untuk {{ active.name }}{% endif %}. Bikin tim sendiri atau join tim yang lagi recruiting.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="b vi sm" href="{% url 'teams:create' %}">+ CREATE TEAM</a>
+        <a class="b ghost sm" href="{% url 'teams:list' %}">TEAM BOARD</a>
+      </div>
+      {% endif %}
     </section>
 
     <section class="card" style="--c:#6fe0ff">
       <div class="card-hd">
         <h3>TEAM INVITES &amp; REQUESTS</h3>
       </div>
-      <div id="tc-invList"></div>
+      <div id="tc-invList">
+        {% for r in requests %}
+        <div class="inv" style="--ic:#7dffb0">
+          <b>JOIN REQUEST · {{ r.who|upper }}</b>
+          <p>{% if r.skill %}{{ r.skill }} {% endif %}wants to join {{ r.team }}.{% if r.pesan %} “{{ r.pesan|truncatechars:80 }}”{% endif %}</p>
+          <div class="acts">
+            <form method="post" action="{% url 'teams:request_accept' r.pk %}" style="display:contents">{% csrf_token %}<button class="b sm" type="submit">ACCEPT</button></form>
+            <form method="post" action="{% url 'teams:request_reject' r.pk %}" style="display:contents">{% csrf_token %}<button class="b no sm" type="submit">DECLINE</button></form>
+          </div>
+        </div>
+        {% endfor %}
+        {% for o in outgoing %}
+        <div class="inv" style="--ic:#ffd27a">
+          <b>REQUEST SENT · {{ o.team|upper }}</b>
+          <p>Waiting for the leader of {{ o.team }} ({{ o.competition }}) to approve.</p>
+          <span class="res">⏳ PENDING</span>
+        </div>
+        {% endfor %}
+        {% if not requests and not outgoing %}
+        <p style="font-size:22px;line-height:1.2;color:var(--mut);margin:0">Belum ada undangan atau request. Chillll.</p>
+        {% endif %}
+      </div>
     </section>
   </div>
 
   <div class="sec-hd">
     <h2 class="sec-t">RECOMMENDED PARTNERS</h2>
     <p class="sec-sub">Top matches for your skills. Chillll.</p>
-    <a class="sec-link" href="/discover/">SEE MORE IN DISCOVER -&gt;</a>
+    <a class="sec-link" href="{% url 'matching:swipe' %}{% if active_competition %}?competition={{ active_competition.pk }}{% endif %}">SEE MORE IN DISCOVER -&gt;</a>
   </div>
 
   <div class="rec-grid" id="tc-recGrid"></div>
+  {% if not recommended %}<p style="font-size:22px;color:var(--mut);margin-top:8px">Belum ada partner baru{% if active_competition %} untuk {{ active_competition.name }}{% endif %}. Coba pilih lomba lain atau cek lagi nanti.</p>{% endif %}
 </div>
 
 <div class="scene" id="tc-scene" aria-hidden="true"><canvas id="tc-cloudC"></canvas></div>
 
 <div class="ticker" aria-label="Live guild announcements">
   <div class="ticker-track">
-    <span>★ HACKATHON CONTEST <b>CLOSES IN 3 DAYS</b></span>
-    <span>◆ UI/UX DESIGN CHALLENGE <b>12 TEAMS FORMING</b></span>
-    <span>✦ DATA SCIENCE CUP <b>REGISTRATION OPEN</b></span>
-    <span><i class="hrt"></i> 48 STUDENTS <b>LOOKING FOR TEAM TODAY</b></span>
-    <span>★ HACKATHON CONTEST <b>CLOSES IN 3 DAYS</b></span>
-    <span>◆ UI/UX DESIGN CHALLENGE <b>12 TEAMS FORMING</b></span>
-    <span>✦ DATA SCIENCE CUP <b>REGISTRATION OPEN</b></span>
-    <span><i class="hrt"></i> 48 STUDENTS <b>LOOKING FOR TEAM TODAY</b></span>
+    {% for rep in "12" %}{% for ic, label, strong in ticker %}
+    <span>{% if ic == "♥" %}<i class="hrt"></i>{% else %}{{ ic }}{% endif %} {{ label }} <b>{{ strong }}</b></span>
+    {% endfor %}{% endfor %}
   </div>
 </div>
 
 <div class="wrap">
-  {# TODO(core): kartu OPEN COMPETITIONS masih hardcode #}
   <div class="cols-eq">
     <section class="card" style="--c:#ffd27a">
       <div class="fox" aria-hidden="true"><svg id="tc-foxSvg" viewBox="0 0 28 28" shape-rendering="crispEdges"></svg><span class="bub">PSST, JOIN US!</span></div>
       <div class="card-hd">
         <h3>OPEN COMPETITIONS</h3>
-        <a class="card-link" href="/discover/">DISCOVER -&gt;</a>
+        <a class="card-link" href="{% url 'matching:swipe' %}">DISCOVER -&gt;</a>
       </div>
 
+      {% for c in open_comps %}
       <div class="row-item">
         <div class="comp-left">
-          <div class="comp-ic" style="--ic-c:#ffd27a" aria-hidden="true"><i class="cup"></i></div>
+          <div class="comp-ic" style="--ic-c:{{ c.color }}" aria-hidden="true">{% if forloop.counter0 == 0 %}<i class="cup"></i>{% elif forloop.counter0 == 1 %}<svg id="tc-icCrystal" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>{% else %}<svg id="tc-icPotion" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>{% endif %}</div>
           <div>
-            <span class="pill" style="--pc-bg:#ff9a5a">CLOSES IN 3 DAYS</span>
-            <b>HACKATHON CONTEST</b>
-            <small>3–4 Players · Full-Stack &amp; Pitching</small>
+            <span class="pill" style="--pc-bg:{% if c.urgent %}#ff9a5a{% else %}{{ c.color }}{% endif %}">{{ c.pill }}</span>
+            <b>{{ c.obj.name|upper }}</b>
+            <small>{{ c.meta }}{% if c.meta %} · {% endif %}{{ c.seekers }} looking · {{ c.forming }} team{{ c.forming|pluralize }}</small>
           </div>
         </div>
-        <a class="b sm" href="/discover/?comp=hackathon">FIND PARTNER</a>
+        <a class="b {{ c.btn }} sm" href="{{ c.find_url }}">FIND PARTNER</a>
       </div>
-
-      <div class="row-item">
-        <div class="comp-left">
-          <div class="comp-ic" style="--ic-c:#6fe0ff" aria-hidden="true"><svg id="tc-icCrystal" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg></div>
-          <div>
-            <span class="pill" style="--pc-bg:#6fe0ff">OPEN · 1W LEFT</span>
-            <b>UI/UX DESIGN CHALLENGE</b>
-            <small>2–4 Players · Research &amp; Prototype</small>
-          </div>
-        </div>
-        <a class="b cy sm" href="/discover/?comp=uiux">FIND PARTNER</a>
-      </div>
-
-      <div class="row-item">
-        <div class="comp-left">
-          <div class="comp-ic" style="--ic-c:#7dffb0" aria-hidden="true"><svg id="tc-icPotion" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg></div>
-          <div>
-            <span class="pill" style="--pc-bg:#7dffb0">OPEN · 2W LEFT</span>
-            <b>DATA SCIENCE CUP</b>
-            <small>3 Players · ML Modeling &amp; Story Viz</small>
-          </div>
-        </div>
-        <a class="b gr sm" href="/discover/?comp=data">FIND PARTNER</a>
-      </div>
+      {% empty %}
+      <p style="font-size:22px;color:var(--mut);margin:0">Belum ada lomba yang buka. Minta admin approve lomba di /admin/.</p>
+      {% endfor %}
     </section>
 
     <section class="card" style="--c:#7dffb0">
       <div class="card-hd">
         <h3>TEAMS RECRUITING</h3>
-        <a class="card-link" href="/teams/">TEAM LIST -&gt;</a>
+        <a class="card-link" href="{% url 'teams:list' %}{% if active_competition %}?competition={{ active_competition.pk }}{% endif %}">TEAM LIST -&gt;</a>
       </div>
-      <div id="tc-recruitList"></div>
+      <div id="tc-recruitList">
+        {% for r in recruiting %}
+        <div class="row-item">
+          <div>
+            <b>{{ r.obj.nama|upper }} · {{ r.obj.competition.name|upper }}</b>
+            <small>{% if r.need %}Needs: {{ r.need }}{% else %}Open slots{% endif %} · Slots {{ r.obj.slots_taken }}/{{ r.obj.max_members }}</small>
+          </div>
+          {% if r.requested %}
+          <button class="b vi sm" type="button" disabled>✓ REQUESTED</button>
+          {% else %}
+          <form method="post" action="{% url 'teams:join' r.obj.pk %}" style="display:contents">{% csrf_token %}<button class="b sm" type="submit">REQUEST JOIN</button></form>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p style="font-size:22px;color:var(--mut);margin:0">Belum ada tim yang lagi recruiting{% if active_competition %} untuk {{ active_competition.name }}{% endif %}.</p>
+        {% endfor %}
+      </div>
     </section>
   </div>
 </div>
@@ -417,6 +440,8 @@ body:has(.tc-home){overflow-x:hidden;overflow-x:clip}
 </div>
 
 <div class="toast" id="tc-toast"></div>
+{{ recommended|json_script:"tc-rec-data" }}
+{% if messages %}<script>window.__flash=[{% for m in messages %}"{{ m|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}];</script>{% endif %}
 
 <script>
 (function(){
@@ -704,132 +729,74 @@ drawPixels($('#tc-icParty'),SPRITES.party);
 let tt;
 const toast=m=>{const t=$('#tc-toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',1900)};
 
-// ===== Open to team toggle =====
-$('#tc-open').onclick=()=>{
-  const b=$('#tc-open'),on=b.getAttribute('aria-pressed')!=='true';
-  b.setAttribute('aria-pressed',on);
-  $('#tc-openT').textContent=on?'Open to team':'Not looking';
-  toast(on?'STATUS: OPEN TO TEAM':'STATUS: RESTING');
+// pesan dari aksi tim (accept/decline/request join) yang redirect balik ke Home
+if(window.__flash&&window.__flash.length)toast(window.__flash.join(' · ').toUpperCase());
+
+// ===== Open to team toggle (disimpan di Profile.status -> Discover ikut berubah) =====
+const CSRF="{{ csrf_token }}";
+$('#tc-open').onclick=async()=>{
+  const b=$('#tc-open');
+  b.disabled=true;
+  try{
+    const r=await fetch(b.dataset.url,{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':CSRF,'Accept':'application/json'}});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Gagal ganti status');
+    b.setAttribute('aria-pressed',d.open);
+    $('#tc-openT').textContent=d.open?'Open to team':'Not looking';
+    toast(d.open?'STATUS: OPEN TO TEAM':'STATUS: RESTING (HIDDEN FROM DISCOVER)');
+  }catch(e){toast((e.message||'ERROR').toUpperCase())}
+  b.disabled=false;
 };
 
-// ===== Active team =====
-let partyMembers=[
-  {name:'Rafi — Designer',color:'#ffd27a'},
-  {name:'Dina — Researcher',color:'#6fe0ff'}
-];
-const maxSlots=4;
-function drawParty(){
-  const filled=partyMembers.length;
-  $('#tc-partySlots').innerHTML=Array.from({length:maxSlots},(_,i)=>`<i class="${i<filled?'':'e'}"></i>`).join('')+`<b>${filled}/${maxSlots}</b>`;
-  const openRoles=filled<maxSlots?(filled===2?'Needs: Frontend, Data':'Needs: Data'):'Team Full!';
-  $('#tc-partyMembers').innerHTML=partyMembers.map(m=>`<div class="mem" style="--mc:${m.color}"><i></i>${m.name}</div>`).join('')+
-    `<div class="mem" style="--mc:#ff9a5a;opacity:.75"><i></i>${openRoles}</div>`;
+// ===== Recommended partners (data asli, sama dengan kartu di Discover) =====
+const recommended=JSON.parse(document.getElementById('tc-rec-data').textContent).map(p=>({...p,state:''}));
+const DISCOVER="{% url 'matching:swipe' %}",CHAT="{% url 'chat:inbox' %}";
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function actBtn(p){
+  if(p.state==='matched')return `<a class="b gr sm" href="${esc(p.chat_url||CHAT)}"><i class="hrt"></i> MATCHED · CHAT</a>`;
+  if(p.state==='liked')return `<button class="b vi sm" type="button" disabled>✓ LIKED</button>`;
+  return `<button class="b sm" type="button" data-like="${p.id}">MATCH <i class="hrt"></i></button>`;
 }
-drawParty();
-
-// ===== Team invites & join requests =====
-let invites=[
-  {id:1,type:'join',color:'#7dffb0',title:'JOIN REQUEST · BAYU',desc:'Frontend Dev wants to join Team Beta.',done:''},
-  {id:2,type:'invite',color:'#ffd27a',title:'INVITE · TEAM ALPHA',desc:'Sari invited you as UI Lead for Hackathon.',done:''}
-];
-function drawInvites(){
-  $('#tc-invList').innerHTML=invites.map(iv=>`
-    <div class="inv" style="--ic:${iv.color}">
-      <b>${iv.title}</b>
-      <p>${iv.desc}</p>
-      ${iv.done?`<span class="res">${iv.done}</span>`:`
-      <div class="acts">
-        <button class="b sm" type="button" data-id="${iv.id}" data-act="accept">ACCEPT</button>
-        <button class="b no sm" type="button" data-id="${iv.id}" data-act="decline">DECLINE</button>
-      </div>`}
-    </div>
-  `).join('');
-}
-drawInvites();
-$('#tc-invList').addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;
-  const iv=invites.find(x=>x.id==btn.dataset.id);if(!iv)return;
-  if(btn.dataset.act==='accept'){
-    if(iv.type==='join'){
-      iv.done='✓ BAYU ADDED TO TEAM BETA';
-      partyMembers.push({name:'Bayu — Frontend',color:'#7dffb0'});
-      drawParty();
-      toast('BAYU JOINED TEAM BETA!');
-    }else{
-      iv.done='✓ INVITE ACCEPTED';
-      toast('JOINED TEAM ALPHA!');
-    }
-  }else{
-    iv.done='DECLINED';
-    toast('REQUEST DECLINED');
-  }
-  drawInvites();
-});
-
-// ===== Recommended partners =====
-const recommended=[
-  {id:1,c:'#6fe0ff',sync:'96% SYNC',name:'BAYU K.',role:'Frontend Developer',bio:'CS 2024 · Builds fast React & Tailwind interfaces for 48-hour hackathons.',tags:['React','Tailwind','TypeScript'],liked:false},
-  {id:2,c:'#ff8ab8',sync:'93% SYNC',name:'SARI W.',role:'Product & Pitch Lead',bio:'Management 2024 · Sharp user research, slide storytelling, and final pitching.',tags:['UX Research','Pitching','Notion'],liked:false},
-  {id:3,c:'#7dffb0',sync:'89% SYNC',name:'RAKA D.',role:'Data & ML Engineer',bio:'CS 2023 · Python, pandas, and turning messy datasets into interactive visuals.',tags:['Python','Pandas','Viz'],liked:false}
-];
 function drawRecommended(){
-  $('#tc-recGrid').innerHTML=recommended.map(p=>`
-    <article class="card pc" style="--c:${p.c}">
+  $('#tc-recGrid').innerHTML=recommended.map(p=>{
+    const meta=[p.meta,p.competition].filter(Boolean).join(' · ');
+    return `
+    <article class="card pc" style="--c:${esc(p.color)}">
       <div>
-        <div class="pc-bn"><span class="pc-sync">${p.sync}</span></div>
+        <div class="pc-bn"><span class="pc-sync">${p.sync!=null?p.sync+'% SYNC':esc((p.competition||'NEW').toUpperCase())}</span></div>
         <div class="pc-body">
           <div class="pc-av-row">
-            <div class="pc-av"><!-- FOTO USER --></div>
+            <div class="pc-av">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}">`:''}</div>
           </div>
-          <h4>${p.name}</h4>
-          <div class="pc-role">${p.role}</div>
-          <p>${p.bio}</p>
-          <div class="pc-tags">${p.tags.map(t=>`<span class="tag" style="--tc:${p.c}">${t}</span>`).join('')}</div>
+          <h4>${esc(p.name.toUpperCase())}</h4>
+          <div class="pc-role">${esc(p.role)}</div>
+          <p>${esc(meta)}${p.bio?' · '+esc(p.bio):''}</p>
+          <div class="pc-tags">${(p.tags||[]).map(t=>`<span class="tag" style="--tc:${esc(p.color)}">${esc(t)}</span>`).join('')}</div>
         </div>
       </div>
       <div class="pc-acts">
-        <button class="b ${p.liked?'gr':''} sm" type="button" data-like="${p.id}">${p.liked?'<i class="hrt"></i> MATCHED':'MATCH <i class="hrt"></i>'}</button>
-        <a class="b vi sm" href="/discover/?focus=${p.id}">INSPECT</a>
+        ${actBtn(p)}
+        <a class="b vi sm" href="${DISCOVER}?focus=${p.id}">INSPECT</a>
       </div>
-    </article>
-  `).join('');
+    </article>`}).join('');
   paintBanners();
 }
 drawRecommended();
-$('#tc-recGrid').addEventListener('click',e=>{
+$('#tc-recGrid').addEventListener('click',async e=>{
   const btn=e.target.closest('button[data-like]');if(!btn)return;
   const p=recommended.find(x=>x.id==btn.dataset.like);if(!p)return;
-  p.liked=!p.liked;
+  btn.disabled=true;
+  try{
+    const r=await fetch("{% url 'matching:api_swipe' %}",{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+      body:JSON.stringify({to_user:p.id,liked:true,competition:p.competition_id})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Gagal kirim like');
+    if(d.matched){p.state='matched';p.chat_url=d.match.chat_url;toast(`IT'S A MATCH WITH ${p.name.toUpperCase()}! CHAT OPENED`)}
+    else{p.state='liked';toast(`LIKE SENT TO ${p.name.toUpperCase()}`)}
+  }catch(err){toast((err.message||'ERROR').toUpperCase());btn.disabled=false;return}
   drawRecommended();
-  toast(p.liked?`SENT MATCH REQUEST TO ${p.name}`:`CANCELLED MATCH WITH ${p.name}`);
-});
-
-// ===== Teams recruiting =====
-let recruiting=[
-  {id:1,name:'TEAM ALPHA · HACKATHON',slots:3,max:4,need:'Needs: UI/UX Designer',req:false},
-  {id:2,name:'TEAM GAMMA · BUSINESS CASE',slots:2,max:3,need:'Needs: Deck Designer',req:false},
-  {id:3,name:'DATA SQUAD · DATA SCIENCE',slots:2,max:3,need:'Needs: Story Viz / UI',req:false}
-];
-function drawRecruit(){
-  $('#tc-recruitList').innerHTML=recruiting.map(r=>`
-    <div class="row-item">
-      <div>
-        <b>${r.name}</b>
-        <small>${r.need} · Slots ${r.slots}/${r.max}</small>
-      </div>
-      <button class="b ${r.req?'vi':''} sm" type="button" data-rid="${r.id}" ${r.req?'disabled':''}>${r.req?'✓ REQUESTED':'REQUEST JOIN'}</button>
-    </div>
-  `).join('');
-}
-drawRecruit();
-$('#tc-recruitList').addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;
-  const item=recruiting.find(x=>x.id==btn.dataset.rid);
-  if(!item||item.req)return;
-  item.req=true;
-  drawRecruit();
-  toast(`JOIN REQUEST SENT TO ${item.name.split(' · ')[0]}`);
 });
 })();
 </script>
-{% endblock %}
+{% endblock %}

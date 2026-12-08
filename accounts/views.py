@@ -6,13 +6,16 @@ import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import AchievementForm, ProfileForm
-from .models import Achievement
+from .models import Achievement, Profile, Skill
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +72,38 @@ def sso_login(request):
     return redirect("core:home")
 
 
+def dev_login(request):
+    """Login cepat tanpa SSO buat testing lokal. Hanya aktif saat DEBUG.
+
+    - /accounts/dev-login/            -> login sebagai user `dev` (dibuat otomatis + profil)
+    - /accounts/dev-login/?user=budi  -> login sebagai user `budi` (dibuat kalau belum ada)
+    """
+    if not settings.DEBUG:
+        raise Http404
+
+    User = get_user_model()
+    username = (request.GET.get("user") or "dev").strip() or "dev"
+    user, created = User.objects.get_or_create(username=username)
+    if created:
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+
+    if getattr(user, "profile", None) is None:
+        profile = Profile.objects.create(
+            user=user,
+            nama_lengkap=username.title(),
+            handle=username[:16],
+            jurusan="Computer Science",
+            angkatan=2026,
+            bio="Akun demo untuk testing tanpa SSO.",
+        )
+        profile.skills.set(Skill.objects.all()[:3])
+
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect("core:home")
+
+
+# TODO(accounts): profile_detail (lihat profil orang lain), portfolio & achievement CRUD
 @login_required
 def profile_edit(request):
     profile = getattr(request.user, "profile", None)

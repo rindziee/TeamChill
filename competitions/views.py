@@ -10,9 +10,18 @@ from .models import Competition
 @require_POST
 def select(request):
     """Simpan pilihan 'mau cari tim buat lomba apa?' ke session. Kosong = semua lomba."""
-    comp_id = request.POST.get("competition")
-    if comp_id and Competition.objects.approved().filter(pk=comp_id).exists():
-        request.session["active_competition_id"] = int(comp_id)
+    comp_id = request.POST.get("competition", "")
+    comp = None
+    if str(comp_id).isdigit():
+        comp = Competition.objects.approved().filter(pk=comp_id).first()
+    if comp is not None:
+        request.session["active_competition_id"] = comp.pk
+        # pilih lomba = ikut masuk pool Discover buat lomba itu
+        from matching.models import PartnerSearch
+
+        PartnerSearch.objects.get_or_create(
+            user=request.user, competition=comp, defaults={"is_active": True}
+        )
     else:
         request.session.pop("active_competition_id", None)
 

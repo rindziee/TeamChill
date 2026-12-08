@@ -20,6 +20,45 @@ class PartnerSearch(models.Model):
         return f"{self.user} -> {self.competition}"
 
 
-# TODO(matching):
-#   Swipe(from_user, to_user, competition, liked: bool, created_at) -> unique (from_user, to_user, competition)
-#   Match(user_a, user_b, competition, created_at) -> dibuat kalau dua2nya like; panggil notifications.services.notify
+class Swipe(models.Model):
+    """Satu keputusan swipe (like/skip) dari_user ke to_user untuk satu lomba."""
+    from_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="swipes_sent")
+    to_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="swipes_received")
+    competition = models.ForeignKey(
+        "competitions.Competition", null=True, blank=True, on_delete=models.CASCADE, related_name="swipes"
+    )
+    liked = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["from_user", "to_user", "competition"], name="uniq_swipe_from_to_comp"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.from_user} -> {self.to_user} ({'like' if self.liked else 'skip'})"
+
+
+class Match(models.Model):
+    """Dua user yang saling like. `user_a` < `user_b` biar satu pasangan gak dobel."""
+    user_a = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="matches_a")
+    user_b = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="matches_b")
+    competition = models.ForeignKey(
+        "competitions.Competition", null=True, blank=True, on_delete=models.CASCADE, related_name="matches"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user_a", "user_b", "competition"], name="uniq_match_pair_comp")
+        ]
+
+    def __str__(self):
+        return f"match {self.user_a} <-> {self.user_b}"
+
+    def other(self, user):
+        return self.user_b if self.user_a_id == user.pk else self.user_a
