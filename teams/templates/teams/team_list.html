@@ -91,6 +91,7 @@
     <div class="t-actions">
       {% if t.mine %}
         <span class="t-ok">✓ Kamu sudah join</span>
+        <a class="t-btn pr sm" href="{{ t.chat_url }}">BUKA CHAT TIM</a>
         {% if t.can_manage %}
         <form method="post" action="{% url 'teams:delete' t.pk %}" onsubmit="return confirm('Hapus tim ini?')">{% csrf_token %}
           <button class="t-btn no sm" type="submit">HAPUS TIM</button>

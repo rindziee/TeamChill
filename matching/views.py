@@ -25,13 +25,19 @@ def _active_competition(request):
     return Competition.objects.approved().filter(pk=comp_id).first()
 
 
-def _context(request, competition):
+def _focus_id(request):
+    """?focus=<user id>: kartu orang itu ditaruh paling depan (tombol INSPECT di Home)."""
+    value = request.GET.get("focus", "")
+    return int(value) if value.isdigit() else None
+
+
+def _context(request, competition, focus_id=None):
     return {
         "competitions": Competition.objects.approved(),
         "active": competition,
         "active_id": competition.pk if competition else None,
         "all_mode": competition is None,
-        "cards": services.cards_for(request.user, competition),
+        "cards": services.cards_for(request.user, competition, focus_id),
         "matches": services.matches_for(request.user),
     }
 
@@ -39,14 +45,14 @@ def _context(request, competition):
 @login_required
 def swipe(request):
     competition = _active_competition(request)
-    return render(request, "matching/swipe.html", _context(request, competition))
+    return render(request, "matching/swipe.html", _context(request, competition, _focus_id(request)))
 
 
 @login_required
 @require_GET
 def api_queue(request):
     competition = _active_competition(request)
-    return JsonResponse({"cards": services.cards_for(request.user, competition)})
+    return JsonResponse({"cards": services.cards_for(request.user, competition, _focus_id(request))})
 
 
 @login_required
@@ -59,12 +65,15 @@ def api_swipe(request):
     if not isinstance(data, dict):
         return JsonResponse({"error": "Request gak valid."}, status=400)
 
-    other = get_object_or_404(get_user_model(), pk=data.get("to_user"))
+    to_user = data.get("to_user")
+    if not str(to_user).isdigit():
+        return JsonResponse({"error": "Request gak valid."}, status=400)
+    other = get_object_or_404(get_user_model(), pk=to_user)
     liked = bool(data.get("liked"))
 
     competition = None
     comp_id = data.get("competition")
-    if comp_id not in (None, "", 0, "0"):
+    if str(comp_id).isdigit() and int(comp_id) > 0:
         competition = Competition.objects.approved().filter(pk=comp_id).first()
 
     try:
@@ -79,5 +88,6 @@ def api_swipe(request):
             "me": services.display_name(request.user),
             "competition": competition.name if competition else "",
             "room_id": conv.pk if conv else None,
+            "chat_url": services.room_url(conv.pk) if conv else None,
         }
     return JsonResponse(payload)

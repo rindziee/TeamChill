@@ -65,6 +65,7 @@ def notification_list(request):
     page = Paginator(tab_qs, 20).get_page(request.GET.get("page"))
     items = list(page.object_list)
     for n in items:
+        n.title = n.get_type_display()
         n.category = CATEGORY.get(n.type, "sys")
         n.color, n.icon = STYLE[n.category]
         n.ago = _short(now - n.created_at)
@@ -126,4 +127,4 @@ def toggle_setting(request, key):
         muted.add(key)
         messages.success(request, "ALERTS MUTED")
     set_muted(request.user, muted)
-    return redirect(_list_url(request))
+    return redirect(_list_url(request))

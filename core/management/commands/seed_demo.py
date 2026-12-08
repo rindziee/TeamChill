@@ -1,14 +1,14 @@
 """Isi data demo biar Discover & Tim langsung bisa dicoba.
 
 Jalankan: python manage.py seed_demo
-Aman dijalankan berulang (pakai get_or_create).
+Aman dijalankan berulang (pakai get_or_create / update_or_create).
 """
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import Profile, Skill
-from chat.services import add_team_member, ensure_team_chat
+from chat.services import ensure_team_chat
 from competitions.models import Competition
 from matching.models import PartnerSearch
 from teams.models import Team, TeamMember
@@ -181,10 +181,19 @@ class Command(BaseCommand):
         users = {}
         for person in PEOPLE:
             user, created = User.objects.get_or_create(username=person["username"])
+
+            # FIX: isi first_name/last_name supaya get_full_name() di chat tidak kosong
+            first, _, last = person["nama"].partition(" ")
+            user.first_name = first
+            user.last_name = last
             if created:
+                # Ganti ke user.set_password("demo1234") kalau mau bisa login sebagai user demo
                 user.set_unusable_password()
-                user.save(update_fields=["password"])
-            profile, _ = Profile.objects.get_or_create(
+            user.save()
+
+            # FIX: update_or_create, bukan get_or_create. Kalau ada signal post_save yang
+            # sudah bikin Profile kosong, `defaults` di get_or_create bakal diabaikan.
+            profile, _ = Profile.objects.update_or_create(
                 user=user,
                 defaults={
                     "nama_lengkap": person["nama"],
@@ -214,15 +223,15 @@ class Command(BaseCommand):
                     "leader": leader,
                 },
             )
-            if created:
-                TeamMember.objects.get_or_create(team=team, user=leader, defaults={"role": "Leader"})
-                ensure_team_chat(team.pk, team.nama, members=[leader], competition=competition)
+            TeamMember.objects.get_or_create(team=team, user=leader, defaults={"role": "Leader"})
             team.skills_wanted.set([skills[s] for s in spec["skills_wanted"] if s in skills])
+            members = [leader]
             for username in spec["members"]:
                 member = users[username]
-                _, added = TeamMember.objects.get_or_create(team=team, user=member)
-                if added:
-                    add_team_member(team.pk, member)
+                TeamMember.objects.get_or_create(team=team, user=member)
+                members.append(member)
+            # chat tim + semua anggotanya selalu sinkron dengan daftar anggota (aman dijalankan ulang)
+            ensure_team_chat(team.pk, team.nama, members=members, competition=competition)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seed selesai: {len(skills)} skill, {len(comps)} lomba, "

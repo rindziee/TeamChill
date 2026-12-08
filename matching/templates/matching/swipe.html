@@ -74,9 +74,9 @@
     <div class="d-cmp" style="margin-bottom:10px">▶ MATCH KAMU</div>
     <div class="d-mbs">
       {% for m in matches %}
-      <a class="d-mb" href="{% url 'chat:inbox' %}">
+      <a class="d-mb" href="{{ m.chat_url }}" title="Buka chat dengan {{ m.name }}">
         <span style="width:36px;height:36px;display:grid;place-items:center;background:{{ m.color }};color:#04051c;font-family:'Press Start 2P',monospace;font-size:12px">{{ m.name|first|upper }}</span>
-        <span>{{ m.name|truncatechars:16 }}</span>
+        <span>{{ m.name|truncatechars:16 }}{% if m.competition %}<br><small style="font-size:14px;color:#b9a8ff">{{ m.competition|truncatechars:18 }}</small>{% endif %}</span>
       </a>
       {% endfor %}
     </div>
@@ -168,6 +168,8 @@ function fly(dir){
   if(!el)return;
   flying=true;
   const id=+el.dataset.id;
+  const card=CARDS.find(function(p){return p.id===id});
+  const compId=card&&card.competition_id?card.competition_id:ACTIVE_ID;
   el.classList.remove('drag');
   el.querySelector('.d-stamp.l').style.opacity=dir>0?1:0;
   el.querySelector('.d-stamp.r').style.opacity=dir<0?1:0;
@@ -177,7 +179,7 @@ function fly(dir){
   fetch("{% url 'matching:api_swipe' %}",{
     method:'POST',
     headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
-    body:JSON.stringify({to_user:id, liked:dir>0, competition:ACTIVE_ID})
+    body:JSON.stringify({to_user:id, liked:dir>0, competition:compId})
   }).then(function(r){return r.json()}).then(function(d){
     setTimeout(function(){renderDeck();flying=false;if(d && d.matched)showMatch(d)},260);
   }).catch(function(){
@@ -189,7 +191,8 @@ function showMatch(d){
   document.getElementById('match-pair').innerHTML=av(d.match.me)+av(d.match.name);
   document.getElementById('match-text').textContent='Kamu dan '+d.match.name+' cocok'+(d.match.competition?(' buat lomba '+d.match.competition):'')+'.';
   const link=document.getElementById('match-chat');
-  if(d.match.room_id){link.href="{% url 'chat:inbox' %}?room="+d.match.room_id}
+  if(d.match.chat_url){link.href=d.match.chat_url}
+  else if(d.match.room_id){link.href="{% url 'chat:inbox' %}?room="+d.match.room_id}
   document.getElementById('match-modal').classList.add('on');
 }
 

@@ -58,6 +58,7 @@ def team_list(request):
 
     for t in teams:
         t.mine = t.pk in my_memberships
+        t.chat_url = services.team_chat_url(t) if t.pk in my_memberships else ""
         t.requested = t.pk in my_pending
         t.can_manage = t.leader_id == request.user.pk
         t.incoming = incoming.get(t.pk, [])

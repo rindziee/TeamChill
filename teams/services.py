@@ -2,7 +2,7 @@
 from django.db import transaction
 from django.urls import reverse
 
-from chat.services import add_team_member, ensure_team_chat, remove_team_member
+from chat.services import ensure_team_chat, remove_team_member, room_url
 from notifications.models import Notification
 from notifications.services import notify
 
@@ -21,7 +21,19 @@ def display_name(user):
 
 
 def _team_url(team):
-    return f"{reverse('teams:list')}#team-{team.pk}"
+    # ?competition=... biar tim-nya pasti muncul walau filter lomba aktif beda
+    return f"{reverse('teams:list')}?competition={team.competition_id}#team-{team.pk}"
+
+
+def team_conversation(team):
+    """Ruang chat tim ini. Dibikin (beserta semua anggotanya) kalau belum ada, jadi data lama /
+    hasil seed yang belum punya chat tetap nyambung."""
+    members = [m.user for m in team.members.select_related("user__profile")]
+    return ensure_team_chat(team.pk, team.nama, members=members, competition=team.competition)
+
+
+def team_chat_url(team):
+    return room_url(team_conversation(team).pk)
 
 
 def create_team(leader, competition, nama, deskripsi="", max_members=4, skills=()):
@@ -85,12 +97,13 @@ def accept_request(jr, by_user):
         jr.status = JoinRequest.Status.ACCEPTED
         jr.save(update_fields=["status"])
         TeamMember.objects.get_or_create(team=jr.team, user=jr.user)
-        add_team_member(jr.team.pk, jr.user)
+        # pastiin chat tim ada & anggota baru langsung masuk (aman dipanggil berulang)
+        conv = team_conversation(jr.team)
         notify(
             jr.user,
             Notification.Type.JOIN_ACCEPTED,
-            f"Kamu diterima di tim {jr.team.nama}",
-            _team_url(jr.team),
+            f"Kamu diterima di tim {jr.team.nama}. Buka chat tim yuk!",
+            room_url(conv.pk),
         )
     return jr.team
 
