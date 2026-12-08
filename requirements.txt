@@ -1,7 +1,4 @@
-Django>=5.1,<5.3
-Pillow>=10.0            # foto profil
-# channels>=4.0         # aktifkan nanti untuk chat realtime
-# daphne>=4.0
-# channels-redis>=4.0
-requests>=2.31
-python-dotenv>=1.0
+django
+python-dotenv
+dj-database-url
+psycopg[binary]
