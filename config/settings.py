@@ -85,13 +85,27 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # ---------- database ----------
-# Production: isi DATABASE_URL (connection string Neon). Lokal: otomatis SQLite.
-DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=0,  # serverless: jangan tahan koneksi
-    )
-}
+# Production: isi DATABASE_URL (connection string Neon).
+# Lokal: DATABASE_URL di .env, atau DJANGO_DEBUG=1 buat pakai SQLite.
+_db_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+
+if _db_url:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            _db_url,
+            conn_max_age=0,  # serverless: jangan tahan koneksi
+            ssl_require=True,
+        )
+    }
+elif DEBUG:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
+    raise RuntimeError("DATABASE_URL belum diisi di environment (dashboard Vercel).")
 
 # ---------- auth ----------
 # PENTING: custom user harus di-set SEBELUM migrate pertama kali
