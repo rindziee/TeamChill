@@ -61,6 +61,9 @@ def notification_list(request):
         qs = qs.exclude(type__in=types_in(muted))
     unread_qs = qs.filter(is_read=False)
     tab_qs = qs if tab == "all" else qs.filter(type__in=types_in({tab}))
+    only_unread = request.GET.get("unread") == "1"
+    if only_unread:
+        tab_qs = tab_qs.filter(is_read=False)
 
     page = Paginator(tab_qs, 20).get_page(request.GET.get("page"))
     items = list(page.object_list)
@@ -75,6 +78,7 @@ def notification_list(request):
         "items": items,
         "page_obj": page,
         "tab": tab,
+        "only_unread": only_unread,
         "tabs": [{"key": k, "label": label, "active": k == tab} for k, label in TABS],
         "alert_settings": [{"key": k, "label": label, "on": k not in muted} for k, label in SETTINGS],
         "unread": unread_qs.count(),
@@ -127,4 +131,4 @@ def toggle_setting(request, key):
         muted.add(key)
         messages.success(request, "ALERTS MUTED")
     set_muted(request.user, muted)
-    return redirect(_list_url(request))
+    return redirect(_list_url(request))

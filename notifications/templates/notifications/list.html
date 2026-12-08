@@ -79,8 +79,9 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
   </div>
 
   <div class="tabs" role="tablist">
-    {% for t in tabs %}<a class="tab {% if t.active %}on{% endif %}" role="tab" aria-selected="{{ t.active|yesno:'true,false' }}" href="{% url 'notifications:list' %}{% if t.key != 'all' %}?tab={{ t.key }}{% endif %}">{{ t.label }}</a>
+    {% for t in tabs %}<a class="tab {% if t.active %}on{% endif %}" role="tab" aria-selected="{{ t.active|yesno:'true,false' }}" href="?tab={{ t.key }}{% if only_unread %}&unread=1{% endif %}">{{ t.label }}</a>
     {% endfor %}
+    <a class="tab {% if only_unread %}on{% endif %}" href="?tab={{ tab }}{% if not only_unread %}&unread=1{% endif %}">UNREAD ONLY</a>
   </div>
 
   <div class="cols">
@@ -116,9 +117,9 @@ h1{margin:0;font:20px/1.5 'Press Start 2P',monospace;color:#fff;text-shadow:3px 
         {% endfor %}
         {% if page_obj.has_other_pages %}
         <div class="pager">
-          {% if page_obj.has_previous %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}">PREV</a>{% else %}<span></span>{% endif %}
+          {% if page_obj.has_previous %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}{% if only_unread %}&unread=1{% endif %}">PREV</a>{% else %}<span></span>{% endif %}
           <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-          {% if page_obj.has_next %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.next_page_number }}">NEXT</a>{% else %}<span></span>{% endif %}
+          {% if page_obj.has_next %}<a class="b sm" href="?tab={{ tab }}&page={{ page_obj.next_page_number }}{% if only_unread %}&unread=1{% endif %}">NEXT</a>{% else %}<span></span>{% endif %}
         </div>
         {% endif %}
       </div>
