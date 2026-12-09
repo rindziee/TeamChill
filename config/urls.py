@@ -13,7 +13,3 @@ urlpatterns = [
     path("competitions/", include("competitions.urls")),
     path("notifications/", include("notifications.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-from filestore.views import serve as serve_media
-if getattr(settings, "USE_DB_MEDIA", False):
-    urlpatterns.insert(0, path("media/<path:name>", serve_media, name="media"))
