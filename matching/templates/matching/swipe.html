@@ -127,7 +127,7 @@ function cardHTML(p){
   return '<div class="d-pic">'+pic+'</div>'+
     '<h3 class="d-nm">'+esc(p.name)+'</h3>'+
     '<div class="d-meta">'+esc(meta)+'</div>'+
-    '<div class="d-cmp">▶ '+esc((p.competition||'').toUpperCase())+'</div>'+
+    '<div class="d-cmp">▶ '+esc((p.competition||'SEMUA LOMBA').toUpperCase())+'</div>'+
     '<p class="d-bio">'+esc(p.bio)+'</p>'+
     '<div class="d-tags">'+tags+'</div>'+
     '<div class="d-stamp l">MATCH</div><div class="d-stamp r">SKIP</div>';

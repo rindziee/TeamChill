@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Profile
 from competitions.models import Competition
 from matching import services as matching
-from matching.models import Match, PartnerSearch
+from matching.models import Match
 from notifications.models import Notification
 from teams import services as team_services
 from teams.models import JoinRequest, Team, TeamMember
@@ -201,11 +201,7 @@ def home(request):
     # ---- lomba terbuka + ticker ----
     open_comps = _open_competitions()
     looking_now = (
-        PartnerSearch.objects.filter(is_active=True, user__is_active=True)
-        .exclude(user__profile__status="in_team")
-        .values("user")
-        .distinct()
-        .count()
+        Profile.objects.filter(user__is_active=True).exclude(status="in_team").exclude(user=user).count()
     )
 
     match_count = Match.objects.filter(Q(user_a=user) | Q(user_b=user)).count()
