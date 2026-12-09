@@ -42,7 +42,14 @@ class CustomUserAdmin(UserAdmin):
         return profile.get_status_display()
 
 
-admin.site.register(Skill)
+@admin.register(Skill)
+class SkillAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+    list_display = ("name", "jumlah_profil")
+
+    @admin.display(description="Dipakai profil")
+    def jumlah_profil(self, obj):
+        return obj.profiles.count()
 
 
 @admin.register(Profile)
