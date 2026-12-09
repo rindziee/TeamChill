@@ -10,7 +10,7 @@ from competitions.models import Competition
 from notifications.models import Notification
 
 from . import services
-from .models import Match, PartnerSearch
+from .models import Match, PartnerSearch, Swipe
 
 User = get_user_model()
 
@@ -75,3 +75,56 @@ class MatchingSyncTests(TestCase):
         self.assertEqual(services.cards_for(self.a, focus_id=c.pk)[0]["id"], c.pk)
         Profile.objects.filter(user=c).update(status="in_team")
         self.assertEqual([x["id"] for x in services.cards_for(self.a)], [self.b.pk])
+
+
+
+class DiscoverPoolTests(TestCase):
+    """Default: semua user (profil + Open to team) muncul. Pool lomba cuma buat yang milih spesifik."""
+
+    def setUp(self):
+        self.ds = Competition.objects.create(name="Data Science Fair", slug="ds", category="Data Science", is_approved=True)
+        self.hack = Competition.objects.create(name="Gemastik", slug="gem", category="Hackathon", is_approved=True)
+
+    def _user(self, name, **profile_kwargs):
+        u = User.objects.create_user(username=name, password="x")
+        Profile.objects.create(user=u, nama_lengkap=name.title(), jurusan="Ilkom", angkatan=2024, **profile_kwargs)
+        return u
+
+    def ids(self, cards):
+        return {c["id"] for c in cards}
+
+    def test_open_profile_shows_up_without_choosing_any_competition(self):
+        a, b, c = self._user("a"), self._user("b"), self._user("c")
+        self.assertFalse(PartnerSearch.objects.exists())
+        self.assertEqual(self.ids(services.cards_for(a)), {b.pk, c.pk})
+        self.assertEqual(self.ids(services.recommended_for(a)), {b.pk, c.pk})
+        self.assertEqual(services.cards_for(a)[0]["competition"], "")  # "SEMUA LOMBA"
+
+    def test_competition_pool_only_has_people_who_chose_it(self):
+        a, b, c = self._user("a"), self._user("b"), self._user("c")
+        PartnerSearch.objects.create(user=b, competition=self.ds)
+        PartnerSearch.objects.create(user=c, competition=self.hack)
+        self.assertEqual(self.ids(services.cards_for(a, self.ds)), {b.pk})
+        self.assertEqual(self.ids(services.cards_for(a, self.hack)), {c.pk})
+        # tapi di "SEMUA" tetap dua-duanya ada, dengan label lomba pilihan mereka
+        everyone = {x["id"]: x["competition"] for x in services.cards_for(a)}
+        self.assertEqual(everyone, {b.pk: "Data Science Fair", c.pk: "Gemastik"})
+
+    def test_choosing_competition_on_home_joins_that_pool(self):
+        a, b = self._user("a"), self._user("b")
+        self.assertEqual(services.cards_for(a, self.ds), [])
+        self.client.force_login(b)
+        self.client.post(reverse("competitions:select"), {"competition": self.ds.pk})
+        self.assertEqual(self.ids(services.cards_for(a, self.ds)), {b.pk})
+
+    def test_not_looking_no_profile_and_swiped_are_hidden(self):
+        a, b, c, d = self._user("a"), self._user("b"), self._user("c"), self._user("d")
+        User.objects.create_user(username="noprofile", password="x")
+        Profile.objects.filter(user=b).update(status="in_team")
+        Swipe.objects.create(from_user=a, to_user=c, liked=False)
+        self.assertEqual(self.ids(services.cards_for(a)), {d.pk})
+
+    def test_focus_card_goes_first(self):
+        a, b, c = self._user("a"), self._user("b"), self._user("c")
+        self.assertEqual(services.cards_for(a, focus_id=b.pk)[0]["id"], b.pk)
+        self.assertEqual(services.cards_for(a, focus_id=c.pk)[0]["id"], c.pk)

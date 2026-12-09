@@ -1,8 +1,9 @@
 """Logika Discover (swipe/match). View cuma manggil fungsi di sini."""
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.urls import reverse
 
+from accounts.models import Profile
 from chat.services import get_or_create_dm, post_system, room_url
 from notifications.models import Notification
 from notifications.services import notify
@@ -27,10 +28,11 @@ def user_color(user):
     return PALETTE[user.pk % len(PALETTE)]
 
 
-def sync_score(me, sp):
-    """Skor kecocokan 0-100 antara `me` dan PartnerSearch `sp`, atau None kalau belum bisa dihitung.
+def sync_score(me, other_profile, wanted_ids=()):
+    """Skor kecocokan 0-100 antara `me` dan profil lain, atau None kalau belum bisa dihitung.
 
-    - Kalau pemilik kartu nulis skill yang dia cari (`skills_wanted`): berapa persen yang kamu punya.
+    - Kalau dia nulis skill yang dicari (`wanted_ids`, dari PartnerSearch.skills_wanted): berapa persen
+      yang kamu punya.
     - Kalau nggak: kemiripan skill (Jaccard) antara profil kamu dan profil dia.
     """
     my_profile = getattr(me, "profile", None)
@@ -39,72 +41,94 @@ def sync_score(me, sp):
     mine = {s.pk for s in my_profile.skills.all()}
     if not mine:
         return None
-    wanted = {s.pk for s in sp.skills_wanted.all()}
+    wanted = set(wanted_ids)
     if wanted:
         return round(100 * len(mine & wanted) / len(wanted))
-    other_profile = getattr(sp.user, "profile", None)
-    theirs = {s.pk for s in other_profile.skills.all()} if other_profile is not None else set()
+    theirs = {s.pk for s in other_profile.skills.all()}
     union = mine | theirs
     if not union:
         return None
     return round(100 * len(mine & theirs) / len(union))
 
 
-def _card(sp, me=None):
-    """PartnerSearch -> dict buat kartu di frontend."""
-    profile = getattr(sp.user, "profile", None)
-    skills = [s.name for s in profile.skills.all()] if profile is not None else []
+def _card(profile, me=None, search=None):
+    """Profil (+ PartnerSearch kalau dia milih lomba tertentu) -> dict buat kartu di frontend."""
+    user = profile.user
+    skills = [s.name for s in profile.skills.all()]
     meta_bits = []
-    if profile is not None:
-        if profile.jurusan:
-            meta_bits.append(profile.jurusan)
-        if profile.angkatan:
-            meta_bits.append(f"UI {profile.angkatan}")
+    if profile.jurusan:
+        meta_bits.append(profile.jurusan)
+    if profile.angkatan:
+        meta_bits.append(f"UI {profile.angkatan}")
+    wanted = [s.pk for s in search.skills_wanted.all()] if search is not None else []
     return {
-        "id": sp.user_id,
-        "name": display_name(sp.user),
+        "id": user.pk,
+        "name": display_name(user),
         "meta": " · ".join(meta_bits),
-        "role": skills[0] if skills else (profile.jurusan if profile is not None else ""),
-        "competition": sp.competition.name,
-        "competition_id": sp.competition_id,
-        "bio": sp.note or (profile.bio if profile is not None else ""),
+        "role": skills[0] if skills else profile.jurusan,
+        # kosong = dia cari buat SEMUA lomba (belum milih lomba tertentu di Home)
+        "competition": search.competition.name if search is not None else "",
+        "competition_id": search.competition_id if search is not None else None,
+        "bio": (search.note if search is not None and search.note else profile.bio),
         "tags": skills[:5],
-        "photo": profile.foto.url if profile is not None and profile.foto else "",
-        "color": user_color(sp.user),
-        "sync": sync_score(me, sp) if me is not None else None,
+        "photo": profile.foto.url if profile.foto else "",
+        "color": user_color(user),
+        "sync": sync_score(me, profile, wanted) if me is not None else None,
     }
 
 
 def cards_for(user, competition=None, focus_id=None):
-    """Kartu PartnerSearch aktif yang belum di-swipe user ini.
+    """Kartu Discover / Recommended buat `user`.
 
-    - User yang lagi "resting" di Home (profile.status = in_team) gak muncul.
-    - Satu orang = satu kartu (kalau dia nyari di beberapa lomba, ambil yang terbaru).
-    - `focus_id`: taruh kartu orang ini di paling depan (dipakai tombol INSPECT di Home).
+    - Tanpa filter lomba (default "SEMUA"): semua user yang sudah punya profil dan "Open to team".
+      Gak perlu milih lomba dulu.
+    - Dengan filter lomba X: cuma user yang spesifik milih lomba X di Home (punya PartnerSearch aktif X).
+    - Yang sudah pernah kamu swipe, yang "Not looking", dan akun nonaktif gak muncul.
+    - `focus_id`: taruh kartu orang ini di paling depan (tombol INSPECT di Home).
     """
     base = (
-        PartnerSearch.objects.filter(is_active=True, user__is_active=True)
+        Profile.objects.filter(user__is_active=True)
         .exclude(user=user)
-        .exclude(user__profile__status="in_team")
+        .exclude(status="in_team")
         .exclude(user__in=Swipe.objects.filter(from_user=user).values("to_user"))
-        .select_related("user__profile", "competition")
-        .prefetch_related("user__profile__skills", "skills_wanted")
-        .order_by("-created_at")
+        .select_related("user")
+        .prefetch_related(
+            "skills",
+            Prefetch(
+                "user__partner_searches",
+                queryset=PartnerSearch.objects.filter(is_active=True)
+                .select_related("competition")
+                .prefetch_related("skills_wanted")
+                .order_by("-created_at"),
+                to_attr="active_searches",
+            ),
+        )
+        .order_by("-pk")
     )
-    qs = base.filter(competition=competition) if competition is not None else base
+    qs = base
+    if competition is not None:
+        qs = qs.filter(
+            user__partner_searches__competition=competition, user__partner_searches__is_active=True
+        )
+
+    def search_for(profile):
+        searches = profile.user.active_searches
+        if competition is not None:
+            return next((x for x in searches if x.competition_id == competition.pk), None)
+        return searches[0] if searches else None
 
     cards, seen = [], set()
     if focus_id:
         # kartu fokus dicari tanpa filter lomba, biar INSPECT dari Home selalu ketemu
-        sp = base.filter(user_id=focus_id).first()
-        if sp is not None:
-            cards.append(_card(sp, user))
-            seen.add(sp.user_id)
-    for sp in qs[:60]:
-        if sp.user_id in seen:
+        focus = base.filter(user_id=focus_id).first()
+        if focus is not None:
+            cards.append(_card(focus, user, search_for(focus)))
+            seen.add(focus.user_id)
+    for profile in qs[:60]:
+        if profile.user_id in seen:
             continue
-        seen.add(sp.user_id)
-        cards.append(_card(sp, user))
+        seen.add(profile.user_id)
+        cards.append(_card(profile, user, search_for(profile)))
         if len(cards) >= 30:
             break
     return cards
@@ -203,3 +227,4 @@ def matches_for(user):
             }
         )
     return items
+
