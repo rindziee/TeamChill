@@ -155,4 +155,3 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600
-print("DEBUG-STORAGE:", bool(os.getenv("CLOUDINARY_URL")), STORAGES["default"]["BACKEND"])
