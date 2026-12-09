@@ -133,10 +133,18 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# CATATAN: di Vercel disk-nya sementara, foto upload (MEDIA) gak bakal awet.
-# Buat production, pindahin ke storage eksternal (django-storages / Cloudinary / S3).
+# Foto upload (MEDIA): lokal pakai disk biasa, di Vercel pakai Cloudinary
+# (aktif otomatis kalau CLOUDINARY_URL diisi di dashboard Vercel).
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if os.getenv("CLOUDINARY_URL"):
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
