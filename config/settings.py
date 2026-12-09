@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "chat",
     "competitions",
     "notifications",
+    "filestore",
 ]
 
 MIDDLEWARE = [
@@ -133,10 +134,20 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# CATATAN: di Vercel disk-nya sementara, foto upload (MEDIA) gak bakal awet.
-# Buat production, pindahin ke storage eksternal (django-storages / Cloudinary / S3).
+# Disk Vercel sementara, jadi di production (ada DATABASE_URL / Neon) foto upload disimpan di database
+# lewat app `filestore` dan disajikan di /media/... oleh Django. Lokal tanpa DATABASE_URL tetap pakai
+# folder media/ biasa.
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+USE_DB_MEDIA = bool(_db_url)
+STORAGES = {
+    "default": {
+        "BACKEND": "filestore.storage.DatabaseStorage"
+        if USE_DB_MEDIA
+        else "django.core.files.storage.FileSystemStorage"
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
